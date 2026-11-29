@@ -42,6 +42,7 @@ Person 3's icon colors: pumpkin #C2610A, #892402, #A23B04; mouth #BA5A33; outlin
   - `ghost-body.png`: the ghost with no face.
   - `ghost-face.svg`: the ghost's dark eyes and mouth, on the same canvas size as the ghost PNG.
   - `calm-dot.svg` and `calm-dash.svg`: a plain circle and a rounded bar for calm mode.
+  - `pumpkin-halo-wings.svg`: the angel halo and wings as one piece, drawn at its start position above the pumpkin's head. Code slides it down over the pumpkin while the switch is held.
 - Each icon is a React component that draws one SVG with two layers at the same width and height, so they line up exactly:
   - **Body:** the PNG, placed with an `<image>` element. Never auto-trace or convert the PNG to vector shapes; that loses detail.
   - **Face:** the face SVG file, placed with a second `<image>` element on top.
