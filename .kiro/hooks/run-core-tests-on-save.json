@@ -8,7 +8,7 @@
         "type": "command",
         "command": "npm test"
       },
-      "description": "Runs the full test suite whenever a TypeScript file in src/core is saved, so a broken Morse or timing rule is caught right away.",
+      "description": "Runs the full test suite whenever Kiro saves a TypeScript file in src/core, so a broken Morse or timing rule is caught right away. Manual saves in the editor do not trigger file hooks.",
       "matcher": "src[\\\\/]core[\\\\/].*\\.ts$",
       "enabled": true
     }
