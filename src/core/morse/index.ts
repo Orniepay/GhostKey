@@ -25,3 +25,44 @@ export { MAX_PATTERN_LENGTH, decodePattern } from './morse-decoder';
 export { encodeCharacter } from './morse-encoder';
 export { matchingCharacters } from './prefix-matcher';
 export { EMPTY_EDITING_STATE, applyDecodeResult } from './message-editor';
+
+export {
+  DEFAULT_TIMING_SETTINGS,
+  clampTimingSettings,
+  roundHalfUp,
+} from './timing-settings';
+export type { TimingSettings } from './timing-settings';
+
+export { computeHoldProgress } from './hold-progress';
+export type { HoldProgressResult } from './hold-progress';
+
+export {
+  EMPTY_RECENT_PRESSES,
+  applyAdaptiveStep,
+  computeDriftBand,
+  isOutlierPress,
+  median,
+} from './adaptive-timing';
+export type { AdaptiveStepResult, DriftBand, RecentPresses } from './adaptive-timing';
+
+export { calibrate } from './calibration';
+export type {
+  CalibrationFailure,
+  CalibrationResult,
+  CalibrationSamples,
+  CalibrationSuccess,
+} from './calibration';
+
+export {
+  applyCalibration,
+  createInitialInputState,
+  pendingPatternOf,
+  transition,
+} from './switch-input';
+export type {
+  InputEvent,
+  InputOutput,
+  InputState,
+  SwitchId,
+  SwitchMode,
+} from './switch-input';

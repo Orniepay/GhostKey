@@ -1,0 +1,849 @@
+{
+  "pbtResults": {
+    "1.2 Write property test for timing settings clamping": {
+      "status": "passed",
+      "lastRunTimestamp": 1795975811548
+    },
+    "2.2 Write property test for hold progress": {
+      "status": "passed",
+      "lastRunTimestamp": 1795976033781
+    },
+    "3.2 Write property test for the no-move conditions": {
+      "status": "passed",
+      "lastRunTimestamp": 1795976048087
+    },
+    "3.3 Write property test for bounded, directional moves": {
+      "status": "passed",
+      "lastRunTimestamp": 1795976175784
+    },
+    "4.2 Write property test for calibration seeding": {
+      "status": "passed",
+      "lastRunTimestamp": 1795976181878
+    },
+    "4.3 Write property test for calibration order independence": {
+      "status": "passed",
+      "lastRunTimestamp": 1795976311963
+    },
+    "3.4 Write property test for drift band containment": {
+      "status": "passed",
+      "lastRunTimestamp": 1795976317268
+    },
+    "3.5 Write property tests for sequences of classified presses": {
+      "status": "passed",
+      "lastRunTimestamp": 1795976455199
+    },
+    "6.6 Write property test for calibration success and failure": {
+      "status": "passed",
+      "lastRunTimestamp": 1795977784342
+    },
+    "6.7 Write property test for the recalibration flag": {
+      "status": "passed",
+      "lastRunTimestamp": 1795978453128
+    },
+    "6.8 Write property test for hold progress agreeing with release classification": {
+      "status": "passed",
+      "lastRunTimestamp": 1795978862525
+    },
+    "6.10 Write property test for 2-switch and 3-switch classification": {
+      "status": "passed",
+      "lastRunTimestamp": 1795980679803
+    },
+    "6.11 Write property test for the letter-gap timeout": {
+      "status": "passed",
+      "lastRunTimestamp": 1795980755844
+    },
+    "6.12 Write property test for no-op events": {
+      "status": "passed",
+      "lastRunTimestamp": 1795981119362
+    },
+    "6.13 Write property test for key repeat invisibility": {
+      "status": "passed",
+      "lastRunTimestamp": 1795981232290
+    },
+    "6.14 Write property test for pending pattern growth": {
+      "status": "passed",
+      "lastRunTimestamp": 1795981355111
+    },
+    "6.15 Write property test for the 3-switch next switch": {
+      "status": "passed",
+      "lastRunTimestamp": 1795981398428
+    },
+    "6.16 Write property test for 2-switch and 3-switch timing isolation": {
+      "status": "passed",
+      "lastRunTimestamp": 1795981538389
+    },
+    "6.17 Write property test for immutability and determinism": {
+      "status": "passed",
+      "lastRunTimestamp": 1795981692453
+    }
+  },
+  "executionHistory": {
+    "1.1 Implement `timing-settings.ts` with unit tests in `timing-settings.test.ts`": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975556439
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975561808
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975760982
+      }
+    ],
+    "1.2 Write property test for timing settings clamping": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975556542
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975762751
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976007995
+      }
+    ],
+    "2.1 Implement `hold-progress.ts` with unit tests in `hold-progress.test.ts`": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975556604
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975763553
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976008056
+      }
+    ],
+    "2.2 Write property test for hold progress": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975556656
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976011790
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976138477
+      }
+    ],
+    "3.1 Implement `adaptive-timing.ts` with unit tests in `adaptive-timing.test.ts`": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975556710
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975764202
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976008099
+      }
+    ],
+    "3.2 Write property test for the no-move conditions": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975556757
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976011826
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976138542
+      }
+    ],
+    "3.3 Write property test for bounded, directional moves": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975556806
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976143370
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976280944
+      }
+    ],
+    "3.4 Write property test for drift band containment": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975556856
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976284363
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976410377
+      }
+    ],
+    "3.5 Write property tests for sequences of classified presses": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975556904
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976414670
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976617532
+      }
+    ],
+    "4.1 Implement `calibration.ts` with unit tests in `calibration.test.ts`": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975556953
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976012065
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976139054
+      }
+    ],
+    "4.2 Write property test for calibration seeding": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557006
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976144027
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976281739
+      }
+    ],
+    "4.3 Write property test for calibration order independence": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557058
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976284853
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976411195
+      }
+    ],
+    "5. Checkpoint - timing, hold progress, adaptive timing, calibration": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557106
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982258962
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982282650
+      }
+    ],
+    "6.1 Create `switch-input.ts` base with unit tests in `switch-input.test.ts`": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557190
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976414633
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976618631
+      }
+    ],
+    "6.2 Implement 1-switch handling in `switch-input.ts` with unit tests": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557241
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976621636
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976686349
+      }
+    ],
+    "6.3 Implement 2-switch handling in `switch-input.ts` with unit tests": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557293
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976688529
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795977066406
+      }
+    ],
+    "6.4 Implement 3-switch handling in `switch-input.ts` with unit tests": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557344
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795977066925
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795977339168
+      }
+    ],
+    "6.5 Wire adaptive timing and calibration into `switch-input.ts` with unit tests": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557397
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795977339712
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795977572564
+      }
+    ],
+    "6.6 Write property test for calibration success and failure": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557447
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795977575978
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795978384684
+      }
+    ],
+    "6.7 Write property test for the recalibration flag": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557496
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795978385392
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795978831550
+      }
+    ],
+    "6.8 Write property test for hold progress agreeing with release classification": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557544
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795978832343
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795979849325
+      }
+    ],
+    "6.9 Write property test for 1-switch classification": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557593
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795979849852
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795980515150
+      }
+    ],
+    "6.10 Write property test for 2-switch and 3-switch classification": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557641
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795980515969
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795980711362
+      }
+    ],
+    "6.11 Write property test for the letter-gap timeout": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557688
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795980711702
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795980912372
+      }
+    ],
+    "6.12 Write property test for no-op events": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557742
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795980913056
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981196080
+      }
+    ],
+    "6.13 Write property test for key repeat invisibility": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557825
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981196837
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981246674
+      }
+    ],
+    "6.14 Write property test for pending pattern growth": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557873
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981247422
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981364301
+      }
+    ],
+    "6.15 Write property test for the 3-switch next switch": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557920
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981364986
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981421607
+      }
+    ],
+    "6.16 Write property test for 2-switch and 3-switch timing isolation": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975557967
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981420833
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981640393
+      }
+    ],
+    "6.17 Write property test for immutability and determinism": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975558014
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981640818
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981701885
+      }
+    ],
+    "7. Checkpoint - switch input state machine": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975558063
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982284971
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982308167
+      }
+    ],
+    "8.1 Extend `morse-test-arbitraries.ts`": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975558114
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981704075
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981836609
+      }
+    ],
+    "8.2 Write unit tests for the shared generators in `morse-test-arbitraries.test.ts`": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975558164
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981839018
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981899329
+      }
+    ],
+    "9.1 Add the new purity rules and self-checks": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975558210
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981839816
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981899537
+      }
+    ],
+    "10.1 Extend `index.ts` with named exports": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975558259
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981840299
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981900572
+      }
+    ],
+    "10.2 Write a test in `index.test.ts` for the barrel": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975558306
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981902778
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982005678
+      }
+    ],
+    "11.1 Add `decodePattern` integration tests to `switch-input.test.ts`": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975558353
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981903529
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982005798
+      }
+    ],
+    "12.1 Add the 1-switch fuzz test to `switch-input.test.ts`": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975558400
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982006307
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982056421
+      }
+    ],
+    "12.2 Add the 2-switch fuzz test to `switch-input.test.ts`": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975558452
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982056489
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982174717
+      }
+    ],
+    "12.3 Add the 3-switch fuzz test to `switch-input.test.ts`": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975558507
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982175369
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982245829
+      }
+    ],
+    "13. Final checkpoint - tests, lint, build": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795975558594
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982308699
+      },
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982332798
+      }
+    ],
+    "1. Timing settings (`timing-settings.ts`)": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976008145
+      }
+    ],
+    "2. Hold progress (`hold-progress.ts`)": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976138592
+      }
+    ],
+    "4. Calibration (`calibration.ts`)": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976411238
+      }
+    ],
+    "3. Adaptive timing (`adaptive-timing.ts`)": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795976617620
+      }
+    ],
+    "6. Switch input state machine (`switch-input.ts`)": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981701946
+      }
+    ],
+    "8. Shared test generators (`morse-test-arbitraries.ts`)": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981899403
+      }
+    ],
+    "9. Purity test extension (`morse-purity.test.ts`)": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795981899635
+      }
+    ],
+    "10. Barrel exports (`index.ts`)": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982005738
+      }
+    ],
+    "11. Decoder integration tests": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982005844
+      }
+    ],
+    "12. Random-sequence fuzz tests": [
+      {
+        "executionId": "d87fb571-8a39-405f-87a7-a1e31d906d5a",
+        "chatSessionId": "sess_ceb902b3-5ee0-400f-a8d5-91b552cc0529",
+        "timestamp": 1795982245890
+      }
+    ]
+  }
+}

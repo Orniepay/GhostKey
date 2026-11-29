@@ -14,8 +14,8 @@ Rules for every task below:
 
 ## Tasks
 
-- [ ] 1. Timing settings (`timing-settings.ts`)
-  - [ ] 1.1 Implement `timing-settings.ts` with unit tests in `timing-settings.test.ts`
+- [x] 1. Timing settings (`timing-settings.ts`)
+  - [x] 1.1 Implement `timing-settings.ts` with unit tests in `timing-settings.test.ts`
     - Export `TimingSettings` (all fields `readonly`), `DEFAULT_TIMING_SETTINGS` (`{ dashLimitMs: 400, letterGapMs: 1500, minimumPressMs: 30 }`), `roundHalfUp`, and `clampTimingSettings(input: Partial<TimingSettings>)`
     - Clamp in the order of Requirement 1.2: Dash_Limit (round half up, 150 to 3000), then Letter_Gap (500 to 10000), then Minimum_Press (0 to 200 and at most half of the clamped Dash_Limit, rounded down to a number that keeps this true)
     - Treat `NaN`, `Infinity`, `-Infinity`, non-number values, and missing fields as the default for that field, with no exception
@@ -23,14 +23,14 @@ Rules for every task below:
     - `npm test` passes
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.6_
 
-  - [ ] 1.2 Write property test for timing settings clamping
+  - [x] 1.2 Write property test for timing settings clamping
     - **Property 1: Timing settings clamping is total, idempotent, and in range**
     - Use a local generator that mixes valid numbers, `NaN`, `Infinity`, `-Infinity`, non-number values, and missing fields
     - Check: no throw, every field in range, Dash_Limit is a whole number, Minimum_Press at most half the Dash_Limit, clamping twice equals clamping once, in-range input is returned unchanged
     - **Validates: Requirements 1.2, 1.3, 1.4, 1.5, 1.6**
 
-- [ ] 2. Hold progress (`hold-progress.ts`)
-  - [ ] 2.1 Implement `hold-progress.ts` with unit tests in `hold-progress.test.ts`
+- [x] 2. Hold progress (`hold-progress.ts`)
+  - [x] 2.1 Implement `hold-progress.ts` with unit tests in `hold-progress.test.ts`
     - Export `HoldProgressResult` and `computeHoldProgress(pressStartMs, currentTimeMs, dashLimitMs)`
     - `holdProgress = min(1, elapsed / dashLimitMs)` and `isDash = elapsed >= dashLimitMs`
     - Return `{ holdProgress: 0, isDash: false }` when the current time is earlier than the Press_Start, or the Dash_Limit is 0, negative, or not finite, with no exception
@@ -38,13 +38,13 @@ Rules for every task below:
     - `npm test` passes
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
 
-  - [ ] 2.2 Write property test for hold progress
+  - [x] 2.2 Write property test for hold progress
     - **Property 2: Hold progress is a clamped ratio and is monotonic**
     - Check the formula, the `isDash` rule, monotonic growth for a later current time with the same Press_Start and Dash_Limit, and the safe result for bad input
     - **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8**
 
-- [ ] 3. Adaptive timing (`adaptive-timing.ts`)
-  - [ ] 3.1 Implement `adaptive-timing.ts` with unit tests in `adaptive-timing.test.ts`
+- [x] 3. Adaptive timing (`adaptive-timing.ts`)
+  - [x] 3.1 Implement `adaptive-timing.ts` with unit tests in `adaptive-timing.test.ts`
     - Export `RecentPresses`, `EMPTY_RECENT_PRESSES`, `DriftBand`, `computeDriftBand`, `isOutlierPress`, `median`, `AdaptiveStepResult`, and `applyAdaptiveStep`
     - `computeDriftBand`: lower = max(`roundHalfUp(0.75 * calibrated)`, 150, `2 * minimumPressMs`); upper = min(`roundHalfUp(1.5 * calibrated)`, 3000); if lower is above upper, the band is the single value of the upper bound
     - `isOutlierPress`: duration greater than 3 times the pre-move Dash_Limit
@@ -56,28 +56,28 @@ Rules for every task below:
     - `npm test` passes
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 8.12_
 
-  - [ ] 3.2 Write property test for the no-move conditions
+  - [x] 3.2 Write property test for the no-move conditions
     - **Property 11: Adaptive move does not happen below the sample floor or without a clear order**
     - Cover: fewer than 3 Taps or fewer than 3 Holds, median tap not shorter than median hold, and the outlier press (still a dash, not stored in the windows, Dash_Limit unchanged)
     - **Validates: Requirements 8.2, 8.3, 8.4**
 
-  - [ ] 3.3 Write property test for bounded, directional moves
+  - [x] 3.3 Write property test for bounded, directional moves
     - **Property 12: Adaptive move is bounded, directional, and never overshoots**
     - Check: change is at most `floor(oldDashLimit * 0.05)`, never moves away from or past the midpoint, never passes the clamped target, result is a whole number, at least 1 ms when the distance to the target is 1 ms or more
     - **Validates: Requirements 8.5, 8.6**
 
-  - [ ] 3.4 Write property test for drift band containment
+  - [x] 3.4 Write property test for drift band containment
     - **Property 13: Adaptive moves stay inside the drift band and above the minimum-press floor**
     - Start with the Dash_Limit inside the Drift_Band. Check it stays in the band, at least `2 * minimumPressMs`, and inside 150 to 3000. Add a case where the Dash_Limit starts outside the band and still moves toward the clamped target.
     - **Validates: Requirements 8.7, 8.8**
 
-  - [ ] 3.5 Write property tests for sequences of classified presses
+  - [x] 3.5 Write property tests for sequences of classified presses
     - **Property 15: Repeated identical presses converge and stay bounded**
     - Run random sequences of classified presses from a calibrated state. At every step check: change at most 5 percent, no move away from or past the midpoint, inside the Drift_Band, at least `2 * minimumPressMs`, whole-millisecond value, and each window at most 10 entries. Check that repeating the same Tap and the same Hold (neither an outlier) reaches the clamped whole-millisecond target in a finite number of presses and stays there.
     - **Validates: Requirements 8.14, 8.15, 8.16, 8.17**
 
-- [ ] 4. Calibration (`calibration.ts`)
-  - [ ] 4.1 Implement `calibration.ts` with unit tests in `calibration.test.ts`
+- [x] 4. Calibration (`calibration.ts`)
+  - [x] 4.1 Implement `calibration.ts` with unit tests in `calibration.test.ts`
     - Export `CalibrationSamples`, `CalibrationResult`, and `calibrate(samples, currentSettings, isAnySwitchHeld)`
     - Fail (`{ kind: 'failed' }`) when any switch is held, fewer than 5 taps, fewer than 5 holds, no pauses, any sample negative or not finite, or median tap not shorter than median hold
     - On success: `dashLimitMs = roundHalfUp((medianTap + medianHold) / 2)` and `letterGapMs = roundHalfUp(3 * medianPause)`; clamp the Dash_Limit into 150 to 3000 and the Letter_Gap into 500 to 10000; then raise the Dash_Limit to `2 * minimumPressMs` if it is lower; keep the current Minimum_Press unchanged (Requirement 7.3 and 7.4)
@@ -87,20 +87,20 @@ Rules for every task below:
     - `npm test` passes
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.13_
 
-  - [ ] 4.2 Write property test for calibration seeding
+  - [x] 4.2 Write property test for calibration seeding
     - **Property 18: Calibration seeds recent presses from the newest, non-outlier samples**
     - **Validates: Requirements 7.5, 7.14**
 
-  - [ ] 4.3 Write property test for calibration order independence
+  - [x] 4.3 Write property test for calibration order independence
     - **Property 19: Calibration is order-independent except for seeding**
     - Compare a sample set with a shuffled copy: same result kind, equal Timing_Settings, equal Calibrated_Dash_Limit
     - **Validates: Requirements 7.11**
 
-- [ ] 5. Checkpoint - timing, hold progress, adaptive timing, calibration
+- [x] 5. Checkpoint - timing, hold progress, adaptive timing, calibration
   - Run `npm test`, `npm run lint`, and `npm run build`. Ensure all pass, ask the user if questions arise.
 
-- [ ] 6. Switch input state machine (`switch-input.ts`)
-  - [ ] 6.1 Create `switch-input.ts` base with unit tests in `switch-input.test.ts`
+- [x] 6. Switch input state machine (`switch-input.ts`)
+  - [x] 6.1 Create `switch-input.ts` base with unit tests in `switch-input.test.ts`
     - Export `SwitchMode`, `SwitchId`, `InputState`, `InputEvent`, `InputOutput` (every field `readonly`, including nested values), `createInitialInputState(mode)`, `transition(state, event)`, and `pendingPatternOf(state)`
     - `createInitialInputState`: default Timing_Settings, `calibratedFlag: false`, `calibratedDashLimitMs: null`, empty Recent_Presses, empty pattern, no held switches, `lastCountedReleaseMs: null`
     - `transition` guards first: a Switch_Id that does not belong to the mode, or a timestamp that is not finite or is negative, returns the same state, `finishedPattern: null`, `recalibrationFlag: false`, with no exception
@@ -110,7 +110,7 @@ Rules for every task below:
     - `npm test` passes
     - _Requirements: 6.1, 6.2, 9.1, 9.2, 9.3, 9.4, 9.5, 9.8, 9.9, 9.10, 9.11_
 
-  - [ ] 6.2 Implement 1-switch handling in `switch-input.ts` with unit tests
+  - [x] 6.2 Implement 1-switch handling in `switch-input.ts` with unit tests
     - `press-start`: ignore Key_Repeat; if the pattern is not empty and the elapsed time since the Last_Counted_Release (never below 0) is at least the Letter_Gap, return the pattern as the Finished_Pattern, clear it and the Last_Counted_Release, then add the switch; otherwise add the switch and continue the same letter
     - `press-end` on `main`: ignore a switch that is not held; raw duration is the end time minus Press_Start with no clamping; below Minimum_Press (including negative) is an Ignored_Press that only removes the switch; otherwise call `computeHoldProgress` to decide `.` or `-`, append it, set the Last_Counted_Release
     - `time-passed`: no change while a switch is held or the pattern is empty; at or after the Letter_Gap, emit the pattern and clear it and the Last_Counted_Release
@@ -118,19 +118,19 @@ Rules for every task below:
     - `npm test` passes
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12, 3.9_
 
-  - [ ] 6.3 Implement 2-switch handling in `switch-input.ts` with unit tests
+  - [x] 6.3 Implement 2-switch handling in `switch-input.ts` with unit tests
     - `dot` appends `.` and `dash` appends `-` on a Counted_Press, whatever the press length; both switches can be held at once with their own Press_Start; the letter-gap rules are the same as in 1-switch mode; Timing_Settings, Recent_Presses, and Calibrated_Dash_Limit are never changed
     - Unit tests: holding `dot` for 2000 ms appends one `.`; a 1 ms `dash` press with Minimum_Press 0 appends `-`; both switches held at once each add their own symbol; Ignored_Press does not restart the letter gap; letter ends at the Letter_Gap; late press ends the previous letter
     - `npm test` passes
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, 4.14, 8.13_
 
-  - [ ] 6.4 Implement 3-switch handling in `switch-input.ts` with unit tests
+  - [x] 6.4 Implement 3-switch handling in `switch-input.ts` with unit tests
     - `dot` and `dash` append their symbol on a Counted_Press; `next` ends the letter in the same press-end event (non-empty pattern) or only removes the switch (empty pattern); `time-passed` never changes the state; Last_Counted_Release stays `null`
     - Unit tests: releasing `next` with `.-` pending returns `.-` with no time-passed event; releasing `next` with an empty pattern returns nothing; a short press on any switch does nothing; time-passed changes nothing whether or not a switch is held; negative duration is ignored
     - `npm test` passes
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 8.13_
 
-  - [ ] 6.5 Wire adaptive timing and calibration into `switch-input.ts` with unit tests
+  - [x] 6.5 Wire adaptive timing and calibration into `switch-input.ts` with unit tests
     - In 1-switch mode with `calibratedFlag` true, call `applyAdaptiveStep` after classifying a Counted_Press with the pre-move Dash_Limit; store the new Recent_Presses and Dash_Limit; return its `recalibrationFlag`; the Calibrated_Dash_Limit never changes during adaptive moves
     - With `calibratedFlag` false, leave Timing_Settings and Recent_Presses unchanged and return flag false; an Ignored_Press changes neither; `recalibrationFlag` is false for every other event
     - Add and export `applyCalibration(state, samples)`: calls `calibrate` with whether any switch is held; on success returns a new state with the new Timing_Settings, `calibratedFlag: true`, the Calibrated_Dash_Limit, and seeded Recent_Presses, keeping the pattern, held switches, and Last_Counted_Release; on failure returns the same state unchanged
@@ -138,13 +138,13 @@ Rules for every task below:
     - `npm test` passes
     - _Requirements: 7.4, 7.9, 7.12, 8.1, 8.2, 8.9, 8.10, 8.11, 8.12, 9.12_
 
-  - [ ] 6.6 Write property test for calibration success and failure
+  - [x] 6.6 Write property test for calibration success and failure
     - **Property 17: Calibration succeeds only with enough valid, well-ordered samples**
     - For `calibrate`: generate valid samples and violations of each condition in turn. Check ranges, whole-number Dash_Limit, Dash_Limit at least `2 * minimumPressMs`, unchanged Minimum_Press, Calibrated_Dash_Limit equal to the final Dash_Limit, and the failed result for every violation (too few samples, a negative or non-finite sample, median tap not shorter than median hold, any switch held).
     - For `applyCalibration`: on success check the new Timing_Settings, `calibratedFlag: true`, the new Calibrated_Dash_Limit, seeded Recent_Presses, empty held switches, the same pending pattern, the same Last_Counted_Release, the same mode, and `finishedPattern: null`. On failure (including while any switch is held) check the same state is returned with `recalibrationFlag: false`.
     - **Validates: Requirements 7.1, 7.2, 7.3, 7.4, 7.6, 7.7, 7.8, 7.9, 7.10, 7.12**
 
-  - [ ] 6.7 Write property test for the recalibration flag
+  - [x] 6.7 Write property test for the recalibration flag
     - **Property 14: The recalibration flag matches the drift-band edges**
     - After every Counted_Press in calibrated 1-switch mode (including an outlier press, fewer than 3 samples in a window, median tap not shorter than median hold, midpoint equal to the Dash_Limit, zero distance to the target, and a press that moves the limit), check the flag is true exactly when the resulting Dash_Limit equals the effective lower or upper bound of the Drift_Band, and false otherwise
     - For a successful `calibrate` and `applyCalibration`, check the returned flag follows the same rule for the new Dash_Limit
@@ -152,85 +152,85 @@ Rules for every task below:
     - Check the resulting state is the same with or without the flag
     - **Validates: Requirements 7.13, 8.9, 9.12**
 
-  - [ ] 6.8 Write property test for hold progress agreeing with release classification
+  - [x] 6.8 Write property test for hold progress agreeing with release classification
     - **Property 3: Hold progress agrees with 1-switch release classification**
     - **Validates: Requirements 3.9**
 
-  - [ ] 6.9 Write property test for 1-switch classification
+  - [x] 6.9 Write property test for 1-switch classification
     - **Property 4: 1-switch release classifies by duration against the dash limit**
     - Include a Minimum_Press of 0 and press-end times earlier than the Press_Start
     - **Validates: Requirements 2.2, 2.3, 2.4, 2.10**
 
-  - [ ] 6.10 Write property test for 2-switch and 3-switch classification
+  - [x] 6.10 Write property test for 2-switch and 3-switch classification
     - **Property 5: 2-switch and 3-switch releases append their own symbol regardless of length**
     - **Validates: Requirements 4.2, 4.3, 4.4, 4.6, 5.2, 5.3, 5.6, 5.8**
 
-  - [ ] 6.11 Write property test for the letter-gap timeout
+  - [x] 6.11 Write property test for the letter-gap timeout
     - **Property 6: Letter-gap timeout ends a letter at or after the gap, however it is triggered**
     - Cover `time-passed` and `press-start` events, both 1-switch and 2-switch, exactly at the gap, one ms before it, and with times earlier than the Last_Counted_Release
     - **Validates: Requirements 2.5, 2.6, 2.11, 2.12, 4.7, 4.8, 4.11, 4.12, 4.13**
 
-  - [ ] 6.12 Write property test for no-op events
+  - [x] 6.12 Write property test for no-op events
     - **Property 7: Held switches, stray events, and wrong-mode ids never change state**
     - Cover Key_Repeat, a release for a switch that is not held, wrong-mode Switch_Ids, and time-passed while a switch is held (the pattern is kept for any elapsed time)
     - **Validates: Requirements 2.7, 2.9, 4.5, 4.9, 4.14, 5.1, 5.7, 5.9, 6.7, 9.9**
 
-  - [ ] 6.13 Write property test for key repeat invisibility
+  - [x] 6.13 Write property test for key repeat invisibility
     - **Property 8: Held-switch key repeat is invisible to the result**
     - Run for 2-switch and 3-switch mode: the final pattern, every Finished_Pattern, and the final Last_Counted_Release equal those of the same sequence with the repeats removed
     - **Validates: Requirements 4.15, 5.11**
 
-  - [ ] 6.14 Write property test for pending pattern growth
+  - [x] 6.14 Write property test for pending pattern growth
     - **Property 9: Pending pattern grows by at most one valid character per event**
     - Use random sequences in all three modes. Check only `.` and `-` appear, growth only on a Counted_Press end, no earlier character changes, a Finished_Pattern equals the pattern from just before the event, and `matchingCharacters(pendingPatternOf(state))` does not throw and returns a non-empty list for a one-character pattern
     - **Validates: Requirements 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.8, 9.9, 9.10**
 
-  - [ ] 6.15 Write property test for the 3-switch next switch
+  - [x] 6.15 Write property test for the 3-switch next switch
     - **Property 10: Next-switch release ends a 3-switch letter immediately, with no timer**
     - **Validates: Requirements 5.4, 5.5, 5.10**
 
-  - [ ] 6.16 Write property test for 2-switch and 3-switch timing isolation
+  - [x] 6.16 Write property test for 2-switch and 3-switch timing isolation
     - **Property 16: 2-switch and 3-switch modes never touch timing or calibration state**
     - **Validates: Requirements 8.10, 8.11, 8.12, 8.13, 9.12**
 
-  - [ ] 6.17 Write property test for immutability and determinism
+  - [x] 6.17 Write property test for immutability and determinism
     - **Property 20: Transitions do not mutate input and are deterministic**
     - Compare the state before and after each call (deep copy including the held-switches map) and compare two calls with equal arguments, for every event kind and mode
     - **Validates: Requirements 9.3, 9.7**
 
-- [ ] 7. Checkpoint - switch input state machine
+- [x] 7. Checkpoint - switch input state machine
   - Run `npm test`, `npm run lint`, and `npm run build`. Ensure all pass, ask the user if questions arise.
 
-- [ ] 8. Shared test generators (`morse-test-arbitraries.ts`)
-  - [ ] 8.1 Extend `morse-test-arbitraries.ts`
+- [x] 8. Shared test generators (`morse-test-arbitraries.ts`)
+  - [x] 8.1 Extend `morse-test-arbitraries.ts`
     - Add `switchMode`, `switchIdFor(mode)`, `timingSettingsPartial`, `finiteDurationMs`, `calibrationSamples` (valid samples plus a variant for each failure condition), `calibratedInputState`, and `eventSequenceFor(mode)` (non-decreasing timestamps, releases drawn preferably from held switches, repeated press starts for held switches)
     - Replace the local copies of these generators in the earlier test files with the shared ones, without reducing the number of runs or the assertions
     - `npm test` passes
     - _Requirements: 10.2, 10.3, 10.8, 10.9_
 
-  - [ ] 8.2 Write unit tests for the shared generators in `morse-test-arbitraries.test.ts`
+  - [x] 8.2 Write unit tests for the shared generators in `morse-test-arbitraries.test.ts`
     - Check generated event sequences have non-decreasing timestamps and only Switch_Ids valid for the mode, `calibratedInputState` has at least 3 entries in each window and a Dash_Limit inside the Drift_Band, and the failure variants of `calibrationSamples` really violate one condition
     - _Requirements: 10.3, 10.9_
 
-- [ ] 9. Purity test extension (`morse-purity.test.ts`)
-  - [ ] 9.1 Add the new purity rules and self-checks
+- [x] 9. Purity test extension (`morse-purity.test.ts`)
+  - [x] 9.1 Add the new purity rules and self-checks
     - Add to `PURITY_RULES`: `no Date` (`/\bDate\b/`), `no performance` (`/\bperformance\b/`), `no Math.random` (`/\bMath\.random\b/`), `no setTimeout` (`/\bsetTimeout\b/`), `no setInterval` (`/\bsetInterval\b/`). Keep every existing rule and the scanning logic.
     - Add self-check tests in the existing style for each new rule: flagged in code, ignored in a line comment, ignored in a block comment, and not triggered by a longer name such as `updateDate` or `performanceScore`
     - Confirm the new source files from tasks 1 to 6 pass the scan
     - `npm test` passes
     - _Requirements: 9.5, 9.6, 10.4_
 
-- [ ] 10. Barrel exports (`index.ts`)
-  - [ ] 10.1 Extend `index.ts` with named exports
+- [x] 10. Barrel exports (`index.ts`)
+  - [x] 10.1 Extend `index.ts` with named exports
     - Export from `timing-settings`, `hold-progress`, `adaptive-timing`, `calibration`, and `switch-input`: all public functions, constants, and types (use `export type` for types). No default exports and no name clashes with existing exports.
     - _Requirements: 9.11_
 
-  - [ ] 10.2 Write a test in `index.test.ts` for the barrel
+  - [x] 10.2 Write a test in `index.test.ts` for the barrel
     - Import everything from `./index` and check each new function and constant is defined, and that the module has no `default` export
     - _Requirements: 9.11, 10.1_
 
-- [ ] 11. Decoder integration tests
-  - [ ] 11.1 Add `decodePattern` integration tests to `switch-input.test.ts`
+- [x] 11. Decoder integration tests
+  - [x] 11.1 Add `decodePattern` integration tests to `switch-input.test.ts`
     - 1-switch: a short press then a long press, then a Letter_Gap timeout gives `.-`; `decodePattern('.-')` returns the entry that `lookupPattern`/`MORSE_TABLE` holds for that pattern (`A`)
     - 2-switch: `dot` then `dash` presses, then a Letter_Gap timeout, give the same result
     - 3-switch: `dot`, `dash`, then `next` give the same result with no time-passed event
@@ -238,20 +238,20 @@ Rules for every task below:
     - `npm test` passes
     - _Requirements: 10.5_
 
-- [ ] 12. Random-sequence fuzz tests
-  - [ ] 12.1 Add the 1-switch fuzz test to `switch-input.test.ts`
+- [x] 12. Random-sequence fuzz tests
+  - [x] 12.1 Add the 1-switch fuzz test to `switch-input.test.ts`
     - Use `eventSequenceFor('one-switch')`, replay from `createInitialInputState('one-switch')`, run at least 100 sequences, and check every Finished_Pattern is non-empty and made only of `.` and `-`
     - **Validates: Requirements 10.3, 6.2**
 
-  - [ ] 12.2 Add the 2-switch fuzz test to `switch-input.test.ts`
+  - [x] 12.2 Add the 2-switch fuzz test to `switch-input.test.ts`
     - Same as 12.1 for `'two-switch'`, including repeated press starts for held switches
     - **Validates: Requirements 10.3, 6.2**
 
-  - [ ] 12.3 Add the 3-switch fuzz test to `switch-input.test.ts`
+  - [x] 12.3 Add the 3-switch fuzz test to `switch-input.test.ts`
     - Same as 12.1 for `'three-switch'`, including repeated press starts for held switches
     - **Validates: Requirements 10.3, 6.2**
 
-- [ ] 13. Final checkpoint - tests, lint, build
+- [x] 13. Final checkpoint - tests, lint, build
   - Run `npm test`, `npm run lint`, and `npm run build`. Ensure all pass, ask the user if questions arise.
 
 ## Notes
