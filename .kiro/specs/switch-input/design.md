@@ -8,8 +8,8 @@ It provides:
 
 1. **Timing settings and clamping** (`timing-settings.ts`) — defaults, ranges, and idempotent clamping for `Dash_Limit`, `Letter_Gap`, `Minimum_Press` (Requirement 1).
 2. **Hold progress** (`hold-progress.ts`) — a pure function from `Press_Start`, current time, and `Dash_Limit` to a 0–1 ring value and an is-dash flag, shared by the UI halo and the 1-switch transition (Requirement 3).
-3. **Switch input state machine** (`switch-input.ts`) — the `Input_State` type, the three initial states, and the single `transition` function that handles all four `Input_Event` kinds across 1-switch, 2-switch, and 3-switch modes (Requirements 2, 4, 5, 6, 9).
-4. **Calibration** (`calibration.ts`) — turns `Calibration_Samples` into new `Timing_Settings`, seeds `Recent_Presses`, and reports success or failure (Requirement 7).
+3. **Switch input state machine** (`switch-input.ts`) — the `Input_State` type, the three initial states, the single `transition` function that handles all four `Input_Event` kinds across 1-switch, 2-switch, and 3-switch modes, and `applyCalibration`, which applies a calibration result to an `Input_State` (Requirements 2, 4, 5, 6, 7.4, 7.9, 7.12, 9).
+4. **Calibration** (`calibration.ts`) — turns `Calibration_Samples` into new `Timing_Settings` (keeping the current `Minimum_Press` unchanged), seeds `Recent_Presses`, and reports success or failure (Requirement 7).
 5. **Adaptive timing** (`adaptive-timing.ts`) — the Taps/Holds windows, the drift band, and the small step that moves `Dash_Limit` toward the midpoint of recent presses (Requirement 8).
 
 Out of scope: React components, `speechSynthesis`, `localStorage`, AI calls, autocorrect, and word prediction. Those are separate specs and layers; this spec only produces `Finished_Pattern` values for `decodePattern` and a `Pending_Pattern` string for the chart highlight and the telegraph tape.
@@ -21,7 +21,7 @@ Out of scope: React components, `speechSynthesis`, `localStorage`, AI calls, aut
 | One `transition(state, event)` function per Requirement 9.1, not one function per mode | Callers (a React hook in a later spec) need a single entry point that behaves correctly regardless of the current mode, and the mode is already inside `Input_State`. Internally the function dispatches to small mode-specific helpers. |
 | `Held_Switches` is a `ReadonlyMap<SwitchId, number>` (`Switch_Id` → `Press_Start`), not an array | A switch appears at most once (2-switch/3-switch criteria), and a `Map` makes "already held" (Key_Repeat) and "not held" (stray release) O(1) checks with no duplicate risk. |
 | `Recent_Presses` is `{ taps: readonly number[]; holds: readonly number[] }`, oldest first, capped at 10 | Matches the Glossary definition exactly and lets the "10 most recent, discard oldest" rule be one `slice(-10)` call. |
-| Calibration and adaptive timing are separate files from the state machine | Calibration runs rarely and takes a different input shape (`Calibration_Samples`, not an `Input_Event`); separating it keeps `switch-input.ts` focused on the four event kinds. `adaptive-timing.ts` exports pure helpers (`classifyAndAdapt`, `driftBand`) that both `switch-input.ts` (per-press adaptive move) and `calibration.ts` (initial drift band check) call. |
+| Calibration and adaptive timing are separate files from the state machine | Calibration runs rarely and takes a different input shape (`Calibration_Samples`, not an `Input_Event`); separating it keeps `switch-input.ts` focused on the four event kinds. `adaptive-timing.ts` exports pure helpers (`applyAdaptiveStep`, `computeDriftBand`) that `switch-input.ts` (per-press adaptive move) and `calibration.ts` (`computeDriftBand` for the initial recalibration flag) call. `switch-input.ts` exposes `applyCalibration` as the one place where a calibration result is written into an `Input_State`. |
 | Drift band, outlier, and rounding rules live in one module (`adaptive-timing.ts`) | Requirement 8's rounding and clamping order is easy to get subtly wrong if duplicated; one module is the single source of truth, tested directly and reused by the `Recalibration_Flag` computation in both calibration and per-press adaptation. |
 | No exceptions, ever | Every malformed input (bad timestamp, wrong `Switch_Id` for the mode, non-finite `Timing_Settings`) returns the unchanged state, per Requirement 9.9–9.10. Matches `morse-decoder.ts`'s "total function" style. |
 | `transition` never mutates; it builds new plain objects | Matches `message-editor.ts`'s `applyDecodeResult` style: read old state, return a new object, never assign into the input. |
@@ -54,8 +54,8 @@ graph TD
     calib --> adaptive
     switchInput --> timing
     switchInput --> hold
-    switchInput --> adaptive
-    switchInput --> calib
+    switchInput -->|applyAdaptiveStep, EMPTY_RECENT_PRESSES| adaptive
+    switchInput -->|calibrate, CalibrationSamples, used by applyCalibration| calib
     index --> timing
     index --> hold
     index --> adaptive
@@ -83,6 +83,25 @@ sequenceDiagram
     SW-->>Input: {state: s3, finishedPattern: ".-", recalibrationFlag: false}
     Input->>Core: decodePattern(".-")
     Core-->>Input: {kind:'character', character:'A'}
+```
+
+Calibration flows through the same single entry point style. The caller collects `Calibration_Samples` (the calibration screen is a later spec) and passes them with the current `Input_State` to `applyCalibration`. `applyCalibration` asks `calibrate` for a result, using whether any switch is held, and either writes the result into a new `Input_State` or returns the old one untouched.
+
+```mermaid
+sequenceDiagram
+    participant Input as Input layer (later spec)
+    participant SW as switch-input.ts (applyCalibration)
+    participant Cal as calibration.ts (calibrate)
+
+    Input->>SW: applyCalibration(state, samples)
+    SW->>Cal: calibrate(samples, state.timingSettings, state.heldSwitches.size > 0)
+    alt success
+        Cal-->>SW: {kind:'success', timingSettings, calibratedDashLimitMs, recentPresses, recalibrationFlag}
+        SW-->>Input: {state: new state, finishedPattern: null, recalibrationFlag}
+    else failed (bad samples or a switch is held)
+        Cal-->>SW: {kind:'failed'}
+        SW-->>Input: {state: same state, finishedPattern: null, recalibrationFlag: false}
+    end
 ```
 
 ### File layout and tests
@@ -185,13 +204,15 @@ export function applyAdaptiveStep(
 `applyAdaptiveStep` implements Requirement 8 in the mandated order:
 
 1. The caller already classified the press as dot/dash using the pre-move `dashLimitMs` (8.1 — classification happens before this function runs).
-2. If `isOutlierPress(durationMs, settings.dashLimitMs)` (duration `> 3 × dashLimitMs` before the move), do not touch `recentPresses` and return `dashLimitMs` unchanged (8.2's outlier clause).
-3. Otherwise push `durationMs` onto `taps` or `holds` (by `isDash`) and keep only the last 10 entries (`slice(-10)`) (8.2's non-outlier clause).
-4. If either window (after the push) has fewer than 3 entries, return the new `recentPresses` with `dashLimitMs` unchanged (8.3).
-5. Compute `medianTap = median(recentPresses.taps)`, `medianHold = median(recentPresses.holds)`. If `medianTap >= medianHold`, return unchanged `dashLimitMs` (8.4).
-6. Compute `midpoint = (medianTap + medianHold) / 2`. If `midpoint === dashLimitMs`, no move. Otherwise `target = midpoint > dashLimitMs ? Math.floor(midpoint) : Math.ceil(midpoint)`, then clamp `target` into `computeDriftBand(calibratedDashLimitMs, settings.minimumPressMs)` (8.5).
-7. Move by `step = Math.min(Math.abs(target - dashLimitMs), Math.floor(dashLimitMs * 0.05))` in the direction of `target`; if `distance to target` is 0, `dashLimitMs` is unchanged. The result is still a whole number of milliseconds and never overshoots `target` or `midpoint` (8.6–8.8).
-8. `recalibrationFlag` is `true` iff the resulting `dashLimitMs` equals `driftBand.lowerMs` or `driftBand.upperMs` (8.9, Glossary `Recalibration_Flag`).
+2. Let `newRecent` and `newDashLimit` start as the input `recentPresses` and `settings.dashLimitMs`. If `isOutlierPress(durationMs, settings.dashLimitMs)` (duration `> 3 × dashLimitMs` before the move), leave both unchanged and go to step 8 (8.2's outlier clause).
+3. Otherwise push `durationMs` onto `taps` or `holds` (by `isDash`) and keep only the last 10 entries (`slice(-10)`) into `newRecent` (8.2's non-outlier clause).
+4. If either window in `newRecent` has fewer than 3 entries, leave `newDashLimit` unchanged and go to step 8 (8.3).
+5. Compute `medianTap = median(newRecent.taps)`, `medianHold = median(newRecent.holds)`. If `medianTap >= medianHold`, leave `newDashLimit` unchanged and go to step 8 (8.4).
+6. Compute `midpoint = (medianTap + medianHold) / 2`. If `midpoint === dashLimitMs`, there is no move: go to step 8. Otherwise `target = midpoint > dashLimitMs ? Math.floor(midpoint) : Math.ceil(midpoint)`, then clamp `target` into `computeDriftBand(calibratedDashLimitMs, settings.minimumPressMs)` (8.5).
+7. Move by `step = Math.min(Math.abs(target - dashLimitMs), Math.floor(dashLimitMs * 0.05))` in the direction of `target`; if the distance to the target is 0, `newDashLimit` is unchanged. The result is still a whole number of milliseconds and never overshoots `target` or `midpoint` (8.6 to 8.8).
+8. Always, on every path above (outlier, fewer than 3 taps or holds, median tap not shorter than median hold, midpoint equal to the limit, zero distance, or a real move), compute `recalibrationFlag` from the final `newDashLimit`: it is `true` iff `newDashLimit` equals `driftBand.lowerMs` or `driftBand.upperMs`, where `driftBand = computeDriftBand(calibratedDashLimitMs, settings.minimumPressMs)` (8.9, Requirement 9.12, Glossary `Recalibration_Flag`). Return `{ recentPresses: newRecent, dashLimitMs: newDashLimit, recalibrationFlag }`. The flag is only a returned value and changes no state.
+
+Because the flag is computed last, a press that causes no move still reports `true` when the unchanged `dashLimitMs` already sits on a band edge, and `false` when it is inside the band or outside it (for example after a settings change).
 
 `median` sorts a copy before taking the middle value(s), so callers can pass samples in any order; `computeDriftBand`'s rounding, and every other rounding in this module, calls `roundHalfUp` from `timing-settings.ts` so the ".5 rounds up" rule is defined in exactly one place.
 
@@ -226,9 +247,9 @@ Algorithm, matching Requirement 7 exactly:
 1. If `isAnySwitchHeld`, or any sample list is too short (`< 5` taps, `< 5` holds, `0` pauses), or any sample is negative, `NaN`, or non-finite, return `{ kind: 'failed' }` (7.6–7.9) — `switch-input.ts` is responsible for keeping `Held_Switches` unchanged on failure, since this function has no state to preserve.
 2. Compute `medianTap = median(tapDurationsMs)`, `medianHold = median(holdDurationsMs)`, `medianPause = median(pauseDurationsMs)`. If `medianTap >= medianHold`, return `{ kind: 'failed' }` (7.6).
 3. `rawDashLimit = roundHalfUp((medianTap + medianHold) / 2)`, `rawLetterGap = roundHalfUp(3 * medianPause)` (7.1–7.2).
-4. Clamp both through `clampTimingSettings({ ...currentSettings, dashLimitMs: rawDashLimit, letterGapMs: rawLetterGap })`, which also re-clamps `minimumPressMs` against the new `dashLimitMs` and raises `dashLimitMs` to `2 * minimumPressMs` when needed (7.3, 7.10).
-5. Seed `recentPresses`: for `tapDurationsMs` and `holdDurationsMs` independently, drop every sample `> 3 * newDashLimitMs` (outlier rule), then keep the last 10 of what remains, in supplied order (7.5, 7.14).
-6. `calibratedDashLimitMs = newDashLimitMs`; compute `recalibrationFlag` against `computeDriftBand(calibratedDashLimitMs, newMinimumPressMs)` the same way as `applyAdaptiveStep` (7.13).
+4. Do not call `clampTimingSettings` here, because it would lower the `Minimum_Press` whenever the new `Dash_Limit` is small. Instead, in this order: clamp `rawDashLimit` into `[150, 3000]`; clamp `rawLetterGap` into `[500, 10000]`; read `minimumPressMs` from `currentSettings` and keep it as-is; then if the clamped `Dash_Limit` is lower than `2 * minimumPressMs`, raise it to `2 * minimumPressMs` (7.3, 7.4, 7.10). The result is `{ dashLimitMs, letterGapMs, minimumPressMs: currentSettings.minimumPressMs }`. Since `currentSettings` is a valid `Timing_Settings` (`minimumPressMs` is at most 200), the raised value is at most 400, so it stays inside `[150, 3000]` and the `Minimum_Press` still satisfies "at most half of the `Dash_Limit`."
+5. Seed `recentPresses`: for `tapDurationsMs` and `holdDurationsMs` independently, drop every sample `> 3 * dashLimitMs` (the final value from step 4) (outlier rule), then keep the last 10 of what remains, in supplied order (7.5, 7.14).
+6. `calibratedDashLimitMs` is the final `dashLimitMs` after the raise in step 4 (7.4); compute `recalibrationFlag` against `computeDriftBand(calibratedDashLimitMs, currentSettings.minimumPressMs)` the same way as `applyAdaptiveStep` (7.13).
 7. Return `{ kind: 'success', timingSettings, calibratedDashLimitMs, recentPresses, recalibrationFlag }`.
 
 Because every step is a pure arithmetic function of the (order-independent) medians and the (order-independent, after sorting) outlier-filtered counts, two sample sets that are reorderings of each other produce identical `timingSettings` and `calibratedDashLimitMs` (7.11) even though the *seeded* `recentPresses` can differ, since step 5 keeps the last 10 in *supplied* order, as the requirement explicitly allows.
@@ -265,7 +286,15 @@ export interface InputOutput {
 export function createInitialInputState(mode: SwitchMode): InputState;
 export function transition(state: InputState, event: InputEvent): InputOutput;
 export function pendingPatternOf(state: InputState): string; // Requirement 6.1, read-only accessor
+export function applyCalibration(state: InputState, samples: CalibrationSamples): InputOutput; // Requirement 7
 ```
+
+`applyCalibration` is not an `Input_Event`: calibration takes `Calibration_Samples`, not a press or a time stamp, so it is a separate exported function in `switch-input.ts` that returns the same `InputOutput` shape as `transition`. It calls `calibrate(samples, state.timingSettings, state.heldSwitches.size > 0)`, so a held switch makes it fail (7.9).
+
+* **Success** (`{ kind: 'success', ... }`): return a new `InputState` that replaces `timingSettings` with the calibration's `timingSettings`, sets `calibratedFlag: true`, sets `calibratedDashLimitMs` to the calibration's value, and replaces `recentPresses` with the seeded windows (7.4, 7.5). It keeps `mode`, `pendingPattern`, and `lastCountedReleaseMs` unchanged (7.12), and sets `heldSwitches` to an empty map (it was already empty, because any held switch makes calibration fail). The output has `finishedPattern: null` and the `recalibrationFlag` from the calibration result (7.13).
+* **Failure** (`{ kind: 'failed' }`, including any held switch under 7.9, too few or invalid samples, or a median tap not shorter than the median hold): return `{ state, finishedPattern: null, recalibrationFlag: false }` with the same `state` reference, so `timingSettings`, `calibratedFlag`, `calibratedDashLimitMs`, `recentPresses`, `heldSwitches`, `pendingPattern`, and `lastCountedReleaseMs` are all unchanged (7.6 to 7.9).
+
+It never throws and never mutates `state` or `samples`.
 
 `createInitialInputState` returns, per mode, the state fixed by 9.4: `DEFAULT_TIMING_SETTINGS`, `calibratedFlag: false`, `calibratedDashLimitMs: null`, `recentPresses: EMPTY_RECENT_PRESSES`, `pendingPattern: ''`, `heldSwitches: new Map()`, `lastCountedReleaseMs: null`.
 
@@ -275,11 +304,13 @@ export function pendingPatternOf(state: InputState): string; // Requirement 6.1,
 * **`mode-change`**: build a new state with the new `mode`, the *same* `timingSettings`, `calibratedFlag`, `calibratedDashLimitMs`, `recentPresses`, but `pendingPattern: ''`, `heldSwitches: new Map()`, `lastCountedReleaseMs: null`; return `finishedPattern: null`, `recalibrationFlag: false` (9.8).
 * **`press-start`**: if `heldSwitches.has(switchId)` (Key_Repeat), return unchanged (2.9 / 4.5 / 5.7). Otherwise, in 1-switch and 2-switch modes only, first check the "late press ends the previous letter" rule (2.6/2.11, 4.11/4.12): if `pendingPattern !== ''` and `lastCountedReleaseMs !== null` and `atMs - lastCountedReleaseMs >= letterGapMs` (clamped to `>= 0` per 2.12/4.13), emit the current `pendingPattern` as `finishedPattern`, clear it and `lastCountedReleaseMs`, *then* add the switch to `heldSwitches` with `Press_Start = atMs`. If the gap has not elapsed, just add the switch to `heldSwitches` and continue the same letter, matching the modes' respective criteria (2.1, 4.1, 5.1 add the switch unconditionally in 3-switch mode, since 3-switch has no letter-gap timing per 5.10).
 * **`press-end`**: if `!heldSwitches.has(switchId)` (stray release), return unchanged (2.9/4.5/5.7). Otherwise compute `rawDurationMs = atMs - heldSwitches.get(switchId)` (no clamping, so it is negative when `atMs` precedes `Press_Start`, per the Glossary's `Counted_Press` definition) and remove the switch from `heldSwitches` in every branch below. Mode-specific handling:
-  * *1-switch, `main`*: if `rawDurationMs < minimumPressMs`, it's an `Ignored_Press` (2.2/2.10): leave `pendingPattern` and `lastCountedReleaseMs` unchanged, `finishedPattern: null`, `recalibrationFlag: false`, and skip adaptive timing (8.11). Otherwise call `computeHoldProgress(pressStart, atMs, dashLimitMs)` for `isDash` (guaranteeing agreement with Requirement 3, 3.9), append `.` or `-` to `pendingPattern`, set `lastCountedReleaseMs = atMs`; if `calibratedFlag`, call `applyAdaptiveStep` and store its returned `recentPresses`, `dashLimitMs`, and use its `recalibrationFlag`; if not calibrated, leave `recentPresses`/`timingSettings` unchanged and `recalibrationFlag: false` (8.10).
+  * *1-switch, `main`*: if `rawDurationMs < minimumPressMs`, it's an `Ignored_Press` (2.2/2.10): leave `pendingPattern` and `lastCountedReleaseMs` unchanged, `finishedPattern: null`, `recalibrationFlag: false`, and skip adaptive timing (8.11, 9.12). Otherwise call `computeHoldProgress(pressStart, atMs, dashLimitMs)` for `isDash` (guaranteeing agreement with Requirement 3, 3.9), append `.` or `-` to `pendingPattern`, set `lastCountedReleaseMs = atMs`; if `calibratedFlag`, call `applyAdaptiveStep` with the pre-move `Dash_Limit`, store its returned `recentPresses` and `dashLimitMs` (only `timingSettings.dashLimitMs` changes; `letterGapMs`, `minimumPressMs`, and `calibratedDashLimitMs` stay as they are, 8.12), and use its `recalibrationFlag` for every Counted_Press, including outlier presses and every no-move path of `applyAdaptiveStep` (8.9, 9.12); if not calibrated, leave `recentPresses`/`timingSettings` unchanged and `recalibrationFlag: false` (8.10). The flag changes no state.
   * *2-switch, `dot`/`dash`*: if `rawDurationMs < minimumPressMs`, `Ignored_Press` as above (4.4/4.6). Otherwise append `.` (for `dot`) or `-` (for `dash`) unconditionally — press length never matters here (4.2/4.3) — set `lastCountedReleaseMs = atMs`. `timingSettings`, `recentPresses`, `calibratedDashLimitMs` are never touched in 2-switch mode (8.13). `recalibrationFlag: false` always.
   * *3-switch, `dot`/`dash`*: if `rawDurationMs < minimumPressMs`, `Ignored_Press`, nothing changes (5.6/5.8). Otherwise append `.` or `-` unconditionally (5.2/5.3), `finishedPattern: null`; `lastCountedReleaseMs` stays `null` always in 3-switch mode (5.10).
   * *3-switch, `next`*: if `rawDurationMs < minimumPressMs`, `Ignored_Press` (5.6/5.8). Otherwise, if `pendingPattern !== ''`, emit it as `finishedPattern` and clear `pendingPattern` immediately in this same event, with no wait for time to pass (5.4); if `pendingPattern === ''`, just remove the switch with no `finishedPattern` (5.5).
 * **`time-passed`**: in 3-switch mode, always return unchanged (5.9). In 1-switch and 2-switch modes: if `heldSwitches.size > 0`, return unchanged regardless of elapsed time (2.7/4.9); if `pendingPattern === ''`, return unchanged (2.8/4.10); otherwise compute `elapsed = atMs - lastCountedReleaseMs` clamped to `>= 0` (2.12/4.13) and, if `elapsed >= letterGapMs`, emit `pendingPattern` as `finishedPattern`, clear it and `lastCountedReleaseMs` (2.5/4.7); otherwise return unchanged with `finishedPattern: null` (4.8 — 1-switch has no separate "below gap" criterion but behaves identically by the same comparison).
+
+In summary, `transition` returns `recalibrationFlag: true` only for a Counted_Press end in 1-switch mode with `calibratedFlag` true, and only when the final `Dash_Limit` sits on a Drift_Band edge. It returns `false` for an Ignored_Press, for uncalibrated 1-switch mode, for every 2-switch and 3-switch event, for a mode change, and for every guarded or no-op event (9.12).
 
 `pendingPatternOf` is a one-line `(state) => state.pendingPattern` accessor that takes `InputState` and returns a string, satisfying 6.1's requirement for a dedicated read-only function distinct from reaching into the record directly (mirrors how later layers are expected to read it, and gives a single call site to change if the field is ever renamed).
 
@@ -332,6 +363,8 @@ Every branch above builds a brand-new `InputState` object (new `Map` for `heldSw
 - `recentPresses.taps` and `recentPresses.holds` each hold at most 10 entries.
 - `lastCountedReleaseMs` is `null` whenever `mode === 'three-switch'` or whenever `pendingPattern === ''` immediately after a letter ends or a mode change.
 - `calibratedDashLimitMs` is `null` iff `calibratedFlag` is `false`.
+- A successful calibration never changes `timingSettings.minimumPressMs`; it only sets `dashLimitMs` (raised to `2 * minimumPressMs` when needed) and `letterGapMs` (7.3, 7.4).
+- `applyCalibration` leaves `pendingPattern`, `lastCountedReleaseMs`, and `mode` unchanged on success and returns the same state object on failure (7.9, 7.12).
 
 ## Correctness Properties
 
@@ -348,9 +381,10 @@ The prework below groups many "FOR ALL" criteria that test the same mechanism fr
 - 2.7, 2.9, 4.5, 4.9, 4.10, 5.7, 5.9 (held switch blocks timeout; stray release/key-repeat/wrong-switch/wrong-mode events are no-ops) collapse into one property: "an event that is a Key_Repeat, a stray release, a wrong-mode switch id, or occurs while any switch is held and would otherwise time out, never changes the state and never emits a pattern."
 - 4.15 and 5.11 (key-repeat invariance) are the same property applied to two modes; written once, parameterized by mode.
 - 6.4, 6.5, 6.8, 9.9, 9.10 (pending pattern only grows by exactly one valid character, and is unaffected by non-counted events) collapse into one property about `pendingPattern` evolution, already implied by the classification properties but restated as its own invariant because it is the one the chart and tape directly depend on.
-- 8.1–8.9 (adaptive step ordering, window caps, outlier exclusion, no-move conditions, step bound, drift-band containment, minimum-press floor, recalibration flag) collapse into four properties: no-move conditions (8.3, 8.4, 8.2's outlier half), the step itself (8.5, 8.6: direction, magnitude, no overshoot), containment (8.7, 8.8: stays in band and above the floor), and the recalibration flag (8.9). Window-size capping (8.2's non-outlier half) is folded into the step property's postcondition.
+- 8.1–8.9 (adaptive step ordering, window caps, outlier exclusion, no-move conditions, step bound, drift-band containment, minimum-press floor, recalibration flag) collapse into four properties: no-move conditions (8.3, 8.4, 8.2's outlier half), the step itself (8.5, 8.6: direction, magnitude, no overshoot), containment (8.7, 8.8: stays in band and above the floor), and the recalibration flag (8.9, which applies to every Counted_Press in calibrated 1-switch mode, including the no-move paths). Window-size capping (8.2's non-outlier half) is folded into the step property's postcondition.
+- 8.10–8.13 (uncalibrated and ignored presses change nothing, the Letter_Gap, Minimum_Press, and Calibrated_Dash_Limit stay fixed during adaptive moves, and 2-switch and 3-switch modes never touch timing state) are one "timing state is left alone" property (Property 16), together with 9.12 (the flag is false whenever it does not apply).
 - 8.14–8.17 (sequence-level: bounded step, no overshoot of midpoint, stays in band, converges to target, windows stay capped) are restatements of the single-step properties applied by induction over a sequence; they become one dedicated "sequence of presses" property per convergence (8.16) plus one that re-checks the single-step invariants hold at every step of an arbitrary sequence (8.14, 8.15, 8.17), since a per-step property alone does not prove a multi-step sequence behaves (floating-point or off-by-one errors could in principle appear only after several steps).
-- 7.1–7.4, 7.10, 7.12 (success path: formulas, clamping, flag/field updates, range guarantee) collapse into one property; 7.6–7.9 (failure conditions) collapse into one property; 7.5, 7.14 (seeding) are one property; 7.11 (order independence) is its own property since it is a relationship between two calls, not a property of one call; 7.13 (recalibration flag on success) folds into the success-path property's postcondition.
+- 7.1–7.4, 7.10 (success path: formulas, clamping, the raise to `2 * Minimum_Press`, the unchanged `Minimum_Press`, flag/field updates, range guarantee) collapse into one property; 7.6–7.9 (failure conditions, including a held switch) collapse into the same property's failure half, and the `applyCalibration` side of 7.9 and 7.12 (state kept on failure, pattern and last release kept on success) is checked in that property too; 7.5, 7.14 (seeding) are one property; 7.11 (order independence) is its own property since it is a relationship between two calls, not a property of one call; 7.13 (recalibration flag on success) folds into the recalibration flag property (Property 14).
 - 9.2, 9.3, 9.6, 9.7, 9.11 (readonly types, non-mutation, purity, determinism, named exports) — 9.2, 9.6, 9.11 are compile-time/static checks (readonly fields checked by `tsc`, purity checked by the extended `morse-purity.test.ts`, named exports checked by `index.ts` having no default export), not runtime properties. 9.3 and 9.7 (non-mutation and determinism) collapse into one property run against every event kind.
 
 ### Property 1: Timing settings clamping is total, idempotent, and in range
@@ -391,9 +425,9 @@ The prework below groups many "FOR ALL" criteria that test the same mechanism fr
 
 ### Property 7: Held switches, stray events, and wrong-mode ids never change state
 
-*For any* `InputState` and any `InputEvent` that is a `press-start` for an already-held switch (Key_Repeat), a `press-end` for a switch that is not held, an event naming a `SwitchId` that does not belong to the current `mode`, or a `time-passed` event while any switch is held, `transition` returns an `InputState` deeply equal to the input and `finishedPattern: null`.
+*For any* `InputState` and any `InputEvent` that is a `press-start` for an already-held switch (Key_Repeat), a `press-end` for a switch that is not held, an event naming a `SwitchId` that does not belong to the current `mode`, or a `time-passed` event while any switch is held, `transition` returns an `InputState` deeply equal to the input and `finishedPattern: null`. *For any* letter that has not ended, the pending pattern stays unchanged for any amount of elapsed time in which no switch event occurs.
 
-**Validates: Requirements 2.7, 2.9, 4.5, 4.9, 4.14, 5.1, 5.7, 5.9, 9.9**
+**Validates: Requirements 2.7, 2.9, 4.5, 4.9, 4.14, 5.1, 5.7, 5.9, 6.7, 9.9**
 
 ### Property 8: Held-switch key repeat is invisible to the result
 
@@ -403,9 +437,9 @@ The prework below groups many "FOR ALL" criteria that test the same mechanism fr
 
 ### Property 9: Pending pattern grows by at most one valid character per event
 
-*For any* sequence of `InputEvent`s applied in order from an initial `InputState`, after every event the new `pendingPattern` either equals the previous one or equals the previous one with exactly one `.` or `-` appended, no earlier character ever changes, and whenever a `finishedPattern` is returned it equals the `pendingPattern` from immediately before that event, character for character.
+*For any* sequence of `InputEvent`s applied in order from an initial `InputState`, after every event the new `pendingPattern` either equals the previous one or equals the previous one with exactly one `.` or `-` appended, no earlier character ever changes, and whenever a `finishedPattern` is returned it equals the `pendingPattern` from immediately before that event, character for character. The pending pattern passed unchanged to `matchingCharacters` (the prefix matcher) never throws and is never rejected because of an invalid character.
 
-**Validates: Requirements 6.1, 6.2, 6.3, 6.4, 6.5, 6.8, 9.9, 9.10**
+**Validates: Requirements 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.8, 9.9, 9.10**
 
 ### Property 10: Next-switch release ends a 3-switch letter immediately, with no timer
 
@@ -415,7 +449,7 @@ The prework below groups many "FOR ALL" criteria that test the same mechanism fr
 
 ### Property 11: Adaptive move does not happen below the sample floor or without a clear order
 
-*For any* calibrated `InputState` in 1-switch mode, a classified `Counted_Press` leaves `dashLimitMs` unchanged whenever, after updating the windows, either window has fewer than 3 entries, or the median recent tap is not shorter than the median recent hold, or the press is an `Outlier_Press` (duration `> 3 * dashLimitMs` before the move) — and in the outlier case the duration is still excluded from `recentPresses` even though the press is still classified as a dash.
+*For any* calibrated `InputState` in 1-switch mode, a classified `Counted_Press` leaves `dashLimitMs` unchanged whenever, after updating the windows, either window has fewer than 3 entries, or the median recent tap is not shorter than the median recent hold, or the press is an `Outlier_Press` (duration `> 3 * dashLimitMs` before the move) — and in the outlier case the duration is still excluded from `recentPresses` even though the press is still classified as a dash. On each of these no-move paths, `applyAdaptiveStep` still returns a `recalibrationFlag` computed from the unchanged `dashLimitMs` (see Property 14).
 
 **Validates: Requirements 8.2, 8.3, 8.4**
 
@@ -433,9 +467,9 @@ The prework below groups many "FOR ALL" criteria that test the same mechanism fr
 
 ### Property 14: The recalibration flag matches the drift-band edges
 
-*For any* calibrated `InputState` in 1-switch mode after a `Counted_Press`, and *for any* successful calibration, `recalibrationFlag` is `true` exactly when the resulting `dashLimitMs` equals the effective lower bound or the effective upper bound of the `Drift_Band`, and `false` otherwise; every other event kind, and every event in 2-switch or 3-switch mode, always returns `recalibrationFlag: false`.
+*For any* calibrated `InputState` in 1-switch mode after any `Counted_Press` (including an outlier press, a press with fewer than 3 taps or holds in a window, a press where the median tap is not shorter than the median hold, a press where the midpoint equals the `Dash_Limit`, a press where the distance to the target is 0, and a press that moves the limit), `recalibrationFlag` is `true` exactly when the resulting `dashLimitMs` equals the effective lower bound or the effective upper bound of the `Drift_Band`, and `false` otherwise. *For any* successful calibration, whether through `calibrate` or `applyCalibration`, the returned `recalibrationFlag` follows the same rule for the new `Dash_Limit`. *For any* event that is not a `Counted_Press` in calibrated 1-switch mode (an `Ignored_Press`, any event in uncalibrated 1-switch mode, any event in 2-switch or 3-switch mode, a `mode-change`, a failed calibration, and every guarded or no-op event), `recalibrationFlag` is `false`. *For any* event, the `InputState` is the same with or without the flag, because the flag changes no state.
 
-**Validates: Requirements 8.9, 7.13, 9.12**
+**Validates: Requirements 7.13, 8.9, 9.12**
 
 ### Property 15: Repeated identical presses converge and stay bounded
 
@@ -445,13 +479,13 @@ The prework below groups many "FOR ALL" criteria that test the same mechanism fr
 
 ### Property 16: 2-switch and 3-switch modes never touch timing or calibration state
 
-*For any* `InputState` in 2-switch or 3-switch mode, every `press-start`, `press-end`, and `time-passed` event leaves `timingSettings`, `recentPresses`, and `calibratedDashLimitMs` unchanged, and leaves `recalibrationFlag` as `false`.
+*For any* `InputState` in 2-switch or 3-switch mode, every `press-start`, `press-end`, and `time-passed` event leaves `timingSettings`, `recentPresses`, and `calibratedDashLimitMs` unchanged, and leaves `recalibrationFlag` as `false` (8.13, 9.12). *For any* `InputState` in 1-switch mode with `calibratedFlag` false, a classified press leaves `timingSettings` and `recentPresses` unchanged (8.10), and *for any* `Ignored_Press` it also leaves them unchanged (8.11). *For any* calibrated 1-switch press, the adaptive move changes only `timingSettings.dashLimitMs` and `recentPresses`: `letterGapMs`, `minimumPressMs`, and `calibratedDashLimitMs` are unchanged (8.12).
 
 **Validates: Requirements 8.10, 8.11, 8.12, 8.13, 9.12**
 
 ### Property 17: Calibration succeeds only with enough valid, well-ordered samples
 
-*For any* `CalibrationSamples` with at least 5 tap durations, at least 5 hold durations, at least 1 pause, all finite and non-negative, a shorter median tap than median hold, and no switch held, `calibrate` succeeds and returns `TimingSettings` where every value is inside its Requirement 1 range, `dashLimitMs` is a whole number at least `2 * minimumPressMs`, `calibratedFlag: true`, and `calibratedDashLimitMs` equal to the new `dashLimitMs`. *For any* `CalibrationSamples` that violates any one of these conditions (too few samples, a non-finite or negative sample, median tap not shorter than median hold, or any switch held), `calibrate` returns `{ kind: 'failed' }` regardless of what the other samples look like.
+*For any* `CalibrationSamples` with at least 5 tap durations, at least 5 hold durations, at least 1 pause, all finite and non-negative, a shorter median tap than median hold, and no switch held, `calibrate` succeeds and returns `TimingSettings` where `dashLimitMs` is a whole number equal to the median midpoint clamped into `[150, 3000]` and then raised to `2 * minimumPressMs` if lower, `letterGapMs` is clamped into `[500, 10000]`, and `minimumPressMs` equals the `minimumPressMs` of the current settings (unchanged, even when the new `dashLimitMs` is small), with `calibratedDashLimitMs` equal to the final `dashLimitMs`. *For any* `CalibrationSamples` that violates any one of these conditions (too few samples, a non-finite or negative sample, median tap not shorter than median hold, or any switch held), `calibrate` returns `{ kind: 'failed' }` regardless of what the other samples look like. *For any* `InputState` and `CalibrationSamples`, `applyCalibration` on success returns a state with the new `timingSettings`, `calibratedFlag: true`, the new `calibratedDashLimitMs`, the seeded `recentPresses`, empty `heldSwitches`, and the same `pendingPattern`, `lastCountedReleaseMs`, and `mode`, with `finishedPattern: null`; on failure (including while any switch is held) it returns the same state unchanged with `recalibrationFlag: false`.
 
 **Validates: Requirements 7.1, 7.2, 7.3, 7.4, 7.6, 7.7, 7.8, 7.9, 7.10, 7.12**
 
@@ -488,14 +522,15 @@ Switch input never throws. Every failure is a value, matching the morse-core con
 | Event names a `SwitchId` outside the current mode | Input state returned unchanged (by reference) | 9.9 |
 | Event timestamp is not finite or negative | Input state returned unchanged (by reference), no exception | 9.10 |
 | `time-passed` or `press-start` timestamp earlier than `lastCountedReleaseMs` | Elapsed time since `lastCountedReleaseMs` treated as 0 ms | 2.12, 4.13 |
-| Calibration requested while any switch is held | `{ kind: 'failed' }`, caller keeps old state including `Held_Switches` | 7.9 |
-| Calibration samples too few, negative, `NaN`, or non-finite | `{ kind: 'failed' }`, caller keeps old state | 7.6, 7.7, 7.8 |
-| Adaptive windows below 3 entries, or median tap not shorter than median hold | `Dash_Limit` unchanged for that press | 8.3, 8.4 |
-| Outlier press (duration `> 3 * dashLimitMs`) | Still classified as a dash; excluded from `Recent_Presses`; `Dash_Limit` unchanged | 8.2 |
+| Calibration requested while any switch is held | `calibrate` returns `{ kind: 'failed' }`; `applyCalibration` returns the same state (including `Held_Switches`) with `recalibrationFlag: false` | 7.9 |
+| Calibration samples too few, negative, `NaN`, or non-finite, or median tap not shorter than median hold | `calibrate` returns `{ kind: 'failed' }`; `applyCalibration` returns the same state with `recalibrationFlag: false` | 7.6, 7.7, 7.8 |
+| Calibrated `Dash_Limit` below `2 * Minimum_Press` after clamping | `Dash_Limit` raised to `2 * Minimum_Press`; `Minimum_Press` stays as it was | 7.3, 7.4, 7.10 |
+| Adaptive windows below 3 entries, or median tap not shorter than median hold | `Dash_Limit` unchanged for that press; `recalibrationFlag` still computed from the unchanged limit | 8.3, 8.4, 8.9 |
+| Outlier press (duration `> 3 * dashLimitMs`) | Still classified as a dash; excluded from `Recent_Presses`; `Dash_Limit` unchanged; `recalibrationFlag` still computed from the unchanged limit | 8.2, 8.9 |
 
 Safety rules from the workspace rules that this design supports:
 
-- No timing limit can ever leave its safe range, because `clampTimingSettings` and `computeDriftBand` are the only places that produce a `Dash_Limit`, `Letter_Gap`, or `Minimum_Press`, and every caller runs their output back through these functions (accessibility rule 2).
+- No timing limit can ever leave its safe range. `clampTimingSettings` produces user-supplied settings, `calibrate` clamps its new `Dash_Limit` into 150 to 3000 and `Letter_Gap` into 500 to 10000 and raises the `Dash_Limit` to `2 * Minimum_Press` without touching the `Minimum_Press`, and `applyAdaptiveStep` clamps every target into `computeDriftBand` (accessibility rule 2).
 - Nothing is lost because the user was slow: `time-passed` only ever ends a letter, never discards one, and a held switch suppresses timeout entirely (2.7, 4.9), so a user who is mid-press is never cut off (accessibility rule 3).
 - The `Recalibration_Flag` only ever suggests recalibration; it changes no state and never stops or delays input (9.12), keeping the user in control (accessibility rule 1: everything still works with one switch, uninterrupted).
 
@@ -523,7 +558,7 @@ Tools: Vitest and fast-check, as in `tech.md`. No jsdom, network, or AI calls ar
 ```
 
 - Every property-based test task for this feature is required, with no optional marker, per Requirement 10.6.
-- If a property test finds a bug, the failing input is kept as a unit test and a note is added to `docs/kiro-log.md`; a test is never weakened or deleted to make it pass (Requirement 10.7, workspace testing standards).
+- If a property test finds a bug, the failing input is kept as a unit test and a note is added to `docs/kiro-log.md`; a test is never weakened or deleted to make it pass (workspace testing standards).
 - Each source file's tests (unit and property) are written in the same task as the file, per Requirement 10.7, and `npm test` passes with zero failures after that task.
 
 ### Mode-sequence fuzz tests (Requirement 10.3)
@@ -557,9 +592,9 @@ One test per mode feeds a `Finished_Pattern` produced by a short, hand-built seq
 |---|---|
 | `timing-settings.test.ts` | defaults are `{400, 1500, 30}`; `dashLimitMs = 399.5` rounds to 400; `minimumPressMs` above half of `dashLimitMs` is lowered; a fully in-range input is returned with the same values |
 | `hold-progress.test.ts` | elapsed exactly equal to `dashLimitMs` gives `holdProgress: 1`, `isDash: true`; elapsed one ms under gives `isDash: false`; `currentTimeMs < pressStartMs` gives `{0, false}` |
-| `adaptive-timing.test.ts` | a 401 ms hold against a 400 ms pre-move `dashLimitMs` is not an outlier (only `> 1200` ms is); a worked example moving `dashLimitMs` from 400 toward a 500 ms target moves by exactly 20 ms (5% of 400) |
-| `calibration.test.ts` | 5 taps of 100 ms, 5 holds of 500 ms, 1 pause of 1000 ms yields `dashLimitMs: 300`, `letterGapMs: 3000`; calibration while a switch is held fails and returns no partial state |
-| `switch-input.test.ts` | 1-switch: a 399 ms press is a dot, a 400 ms press is a dash; 2-switch: holding `dot` for 2000 ms still appends `.`; 3-switch: releasing `next` with a non-empty pattern ends the letter with no `time-passed` event; a mode change clears `pendingPattern` and `heldSwitches` but keeps `timingSettings` |
+| `adaptive-timing.test.ts` | a 401 ms hold against a 400 ms pre-move `dashLimitMs` is not an outlier (only `> 1200` ms is); a worked example moving `dashLimitMs` from 400 toward a 500 ms target moves by exactly 20 ms (5% of 400); the flag is `true` at both band edges and `false` inside the band, and is still computed for an outlier press and for each no-move path |
+| `calibration.test.ts` | 5 taps of 100 ms, 5 holds of 500 ms, 1 pause of 1000 ms yields `dashLimitMs: 300`, `letterGapMs: 3000`; a low result is raised to `2 * minimumPressMs` and the `minimumPressMs` stays unchanged; calibration while a switch is held fails and returns no partial state |
+| `switch-input.test.ts` | 1-switch: a 399 ms press is a dot, a 400 ms press is a dash; 2-switch: holding `dot` for 2000 ms still appends `.`; 3-switch: releasing `next` with a non-empty pattern ends the letter with no `time-passed` event; a mode change clears `pendingPattern` and `heldSwitches` but keeps `timingSettings`; `applyCalibration` keeps `pendingPattern` and `lastCountedReleaseMs` on success and returns the same state on failure or while a switch is held |
 
 ### Purity extension (`morse-purity.test.ts`)
 
