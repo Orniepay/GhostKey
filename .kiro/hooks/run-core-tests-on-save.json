@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run core tests on save",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "npm test"
+      },
+      "description": "Runs the full test suite whenever a TypeScript file in src/core is saved, so a broken Morse or timing rule is caught right away.",
+      "matcher": "src[\\\\/]core[\\\\/].*\\.ts$",
+      "enabled": true
+    }
+  ]
+}

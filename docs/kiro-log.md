@@ -75,3 +75,9 @@ How we used Kiro while building Ghost Key for Kiroween 2026. Newest entries at t
 - **What worked / what didn't:** 14 test files and 325 tests passed, along with lint and build. No property test found a bug in the code. One hand-written unit test had a wrong expected value; Kiro worked through the math, found the code was right, and replaced the test with a real clamping case. One sub-agent said it wrote calibration without reading Requirement 7; the calibration property tests (17, 18 and 19) pass against it. Parallel runs sometimes reported test counts from before a file was saved, so we re-ran the suite ourselves. We skipped the separate test-versus-property review this time because of the deadline.
 - **Credits used:** 6.82 (tasks) + 16.54 (design alignment) + 90.67 (Run All, 1 hour 53 minutes)
 - **Screenshot:** `docs/screenshots/2026-11-29-switch-input-tests-passing.png`
+
+## 2026-11-29: Hook that runs core tests on save
+- **Kiro feature:** Agent hooks (File Saved trigger, Run Command action)
+- **What we did:** Created a hook with Kiro's guided form. Whenever a TypeScript file in src/core is saved, it runs npm test, and the output is added to Kiro's context, so a broken Morse or timing rule shows up right away.
+- **What worked / what didn't:** We chose "Run Command" instead of "Ask Kiro", so each save runs the tests directly instead of spending AI credits on a prompt. The file path pattern is a regular expression, and Windows paths use backslashes, so we wrote src[\\/]core[\\/].*\.ts$ to match both kinds of slash. The hook only watches src/core, so it does not fire on every save while Kiro builds the UI.
+- **Screenshot:** `docs/screenshots/2026-11-29-hooks-panel.png`
