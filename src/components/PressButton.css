@@ -1,0 +1,23 @@
+.press-button {
+  min-width: 96px;
+  min-height: 96px;
+  padding: 12px 24px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--panel);
+  border: 3px solid var(--border);
+  border-radius: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.press-button[data-held='true'] {
+  border-color: var(--glow);
+}
+
+.press-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}

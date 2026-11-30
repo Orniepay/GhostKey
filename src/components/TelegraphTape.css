@@ -1,0 +1,80 @@
+.telegraph-tape {
+  background: var(--panel);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 56px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scroll-behavior: auto;
+}
+
+.telegraph-tape:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.telegraph-tape__row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.telegraph-tape__hint {
+  color: var(--text-muted);
+  font-size: 1.25rem;
+}
+
+.telegraph-tape__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+}
+
+.telegraph-tape__group--invalid {
+  border: 2px dashed var(--text);
+  border-radius: 12px;
+}
+
+.telegraph-tape__invalid-label {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.telegraph-tape__divider {
+  display: inline-block;
+  width: 2px;
+  height: 32px;
+  background: var(--border);
+}
+
+.telegraph-tape__symbol {
+  position: relative;
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.telegraph-tape__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.telegraph-tape__mark {
+  display: inline-block;
+  min-width: 24px;
+  min-height: 24px;
+  text-align: center;
+  font-size: 2rem;
+  line-height: 28px;
+  color: var(--text);
+}

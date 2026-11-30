@@ -546,5 +546,6 @@ describe('applyAdaptiveStep sequences of classified presses', () => {
       ),
       { numRuns: NUM_RUNS },
     );
-  });
+    // About 1200 steps per run; takes ~2.7 s alone, over 5 s under parallel load.
+  }, 60_000);
 });

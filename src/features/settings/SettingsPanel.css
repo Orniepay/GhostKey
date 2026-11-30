@@ -1,0 +1,74 @@
+.settings-panel {
+  background: var(--panel);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 1.25rem;
+}
+
+.settings-panel__heading {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.settings-panel__button {
+  min-width: 24px;
+  min-height: 44px;
+  padding: 8px 16px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.settings-panel__button[aria-pressed="true"] {
+  color: var(--on-glow);
+  background: var(--glow);
+  border-color: var(--focus);
+}
+
+.settings-panel__group {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+}
+
+.settings-panel__legend {
+  padding: 0 4px;
+  color: var(--text-muted);
+}
+
+.settings-panel__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.settings-panel__option input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--glow);
+}
+
+.settings-panel button:focus-visible,
+.settings-panel input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.settings-panel__message {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+}
+
+.settings-panel__message-text {
+  margin: 0 0 8px;
+}

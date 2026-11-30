@@ -1,0 +1,126 @@
+/* Colors come only from tokens.css. Only opacity and transform are transitioned. */
+
+.hold-icon {
+  position: relative;
+  display: inline-block;
+  width: calc(var(--hold-icon-size, 128px) + 32px);
+  height: calc(var(--hold-icon-size, 128px) + 32px);
+  color: var(--text);
+}
+
+.hold-icon__ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hold-icon__art {
+  position: absolute;
+  inset: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hold-icon__art svg {
+  display: block;
+  overflow: visible;
+}
+
+.hold-icon__layer {
+  transition: opacity var(--hold-fade-ms, 250ms);
+}
+
+.hold-icon__lit {
+  transition: opacity var(--hold-lit-fade-ms, 200ms);
+}
+
+/* A static drop-shadow on a separate layer. Only its opacity changes. */
+.hold-icon__glow {
+  filter: drop-shadow(0 0 12px var(--glow));
+}
+
+.hold-icon__angel {
+  transition: none;
+}
+
+.hold-icon__angel--held {
+  transition: transform 0ms, opacity var(--hold-fade-ms, 250ms);
+}
+
+/* After release the piece slides back, stays visible, then disappears. */
+.hold-icon__angel--idle {
+  transition: transform var(--hold-fade-ms, 250ms), opacity 0ms linear var(--hold-fade-ms, 250ms);
+}
+
+.hold-icon__placeholder {
+  fill: var(--panel);
+  stroke: var(--border);
+  stroke-width: 6;
+}
+
+.hold-icon__label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2px 4px;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--panel);
+}
+
+/* Calm marks: the SVG shape is a mask, filled with a token color. */
+.hold-icon__mark {
+  display: block;
+  width: 96px;
+  height: 96px;
+  background: var(--text);
+  mask-image: var(--mark-url);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-image: var(--mark-url);
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}
+
+.hold-icon__mark--placeholder {
+  background: var(--panel);
+  border: 3px solid var(--border);
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+/* Detects a failed mark file. It takes no space and is never seen. */
+.hold-icon__mark-probe {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+/* A visible held-state cue that does not depend on the glow. */
+.hold-icon[data-held='true'] .hold-icon__mark {
+  outline: 4px solid var(--focus);
+  outline-offset: 6px;
+}
+
+.hold-icon--fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold-icon .hold-icon__layer,
+  .hold-icon .hold-icon__lit,
+  .hold-icon .hold-icon__angel {
+    transition: none;
+  }
+}

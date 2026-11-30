@@ -1,0 +1,46 @@
+/*
+ * Ghost Key color tokens.
+ * This is the only file in the project that may contain a color value.
+ * Every other CSS or TSX file must use var(--token-name).
+ *
+ * Mode is chosen by the data-theme attribute on the root element:
+ *   <html data-theme="halloween">  (default, also used when no attribute is set)
+ *   <html data-theme="calm">
+ *
+ * Contrast (WCAG 2.2 AA, checked against the --panel or --bg named below):
+ *   text pairs need 4.5:1; large text, icons, borders, and focus need 3:1.
+ * Each block lists its pairs so the token test can check them.
+ */
+
+/* Halloween mode (default) */
+:root,
+:root[data-theme="halloween"] {
+  --bg: #1E1830;
+  --panel: #2A2340;
+  --text: #F3EDE4;          /* on --bg 14.7:1 */
+  --text-muted: #C9BFD6;    /* on --bg 9.7:1 */
+  --text-faded: #A79DB8;    /* on --panel about 5.8:1. Entries that no longer match. */
+  --pumpkin: #C2610A;       /* large headings and icon only, never small text */
+  --ghost: #FEFEFE;         /* icon */
+  --glow: #FFB547;          /* on --bg 9.7:1. Lit pumpkin, ghost glow, hold ring, SOS lantern. */
+  --on-glow: #1E1830;       /* text on a --glow background, about 9.7:1 */
+  --border: #8E80B0;        /* on --panel about 4.1:1 */
+  --focus: #FFB547;         /* focus outline, on --panel and --bg above 3:1 */
+}
+
+/* Calm mode: warm paper look, no scene, no glow */
+:root[data-theme="calm"] {
+  --bg: #F4EFE6;
+  --panel: #F4EFE6;
+  --text: #2B2433;          /* on --bg 13.1:1. Text and dot and dash marks. */
+  --text-muted: #5A5160;    /* on --bg about 6.6:1 */
+  --text-faded: #6E6575;    /* on --bg about 4.8:1 */
+  --accent: #1F5F5B;        /* on --bg 6.4:1. Focus outline, selected item, hold ring. */
+  --on-accent: #F4EFE6;     /* text on an --accent background, 6.4:1 */
+  --pumpkin: var(--text);   /* calm mode shows plain marks instead of icons */
+  --ghost: var(--text);
+  --glow: var(--accent);    /* no glow in calm mode; any glow color use stays plain */
+  --on-glow: var(--on-accent);
+  --border: #6E6575;        /* on --panel about 4.8:1 */
+  --focus: var(--accent);
+}

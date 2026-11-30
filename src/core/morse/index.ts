@@ -59,6 +59,9 @@ export {
   pendingPatternOf,
   transition,
 } from './switch-input';
+export { applyInputEvent } from './input-pipeline';
+export type { PipelineResult } from './input-pipeline';
+
 export type {
   InputEvent,
   InputOutput,
