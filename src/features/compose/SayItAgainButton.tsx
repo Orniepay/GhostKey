@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { announcementText } from '../../hooks/live-announcements'
 import type { SpeechErrorReason, SpeechService } from '../../services/speech-service'
 import { resolveSpeakRequest } from './speech-actions'
+import './SayItAgainButton.css'
 
 export const SPEECH_UNAVAILABLE_TEXT = 'Speech is not available on this device'
 
@@ -44,10 +45,26 @@ export function SayItAgainButton({
 
   return (
     <>
-      <button type="button" onClick={handleClick}>
-        Say it again
+      <button type="button" className="say-again pill" data-magnetic onClick={handleClick}>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M11 5 6 9H3v6h3l5 4V5z" />
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+        </svg>
+        <span>Say it again</span>
       </button>
-      {unavailable ? <p>{SPEECH_UNAVAILABLE_TEXT}</p> : null}
+      {unavailable ? <p className="say-again__note">{SPEECH_UNAVAILABLE_TEXT}</p> : null}
     </>
   )
 }

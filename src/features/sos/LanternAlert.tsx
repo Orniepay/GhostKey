@@ -67,7 +67,7 @@ export function LanternAlert({
         <p className="lantern-alert__help">{LANTERN_ALERT_HELP}</p>
         <button
           type="button"
-          className="lantern-alert__button"
+          className="lantern-alert__button pill pill--large"
           ref={dismissRef}
           onClick={dismiss}
           onKeyDown={blockSpace}

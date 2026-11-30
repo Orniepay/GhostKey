@@ -18,7 +18,7 @@ The eight decisions in the requirements' Introduction (SOS confirm vs. undo, one
 
 ### Research notes
 
-The design reuses the existing core API (`src/core/morse/index.ts`) exactly as exported, the color tokens and icon layering rules already specified in `design-system.md`, and the WCAG 2.2 AA numbers already recorded in `accessibility.md`. One API fact was confirmed by reading the source: `transition`, `computeHoldProgress`, `decodePattern`, `applyDecodeResult`, and `matchingCharacters` are all pure, synchronous, and already exported from the barrel file. The real types were also read: `InputEvent` is `press-start | press-end | time-passed | mode-change`; `InputOutput` is `{ state, finishedPattern: string | null, recalibrationFlag }`; `applyDecodeResult(state, result)` returns `EditorOutput { state, event }`. No web research was done. The only core addition is `input-pipeline.ts`, which composes those functions.
+The design reuses the existing core API (`src/core/morse/index.ts`) exactly as exported, the color tokens and icon layering rules already specified in `design-system.md`, and the behavior rules in `accessibility.md`. The look follows "Visual direction (v2)" in `design-system.md`: dark glass surfaces over the painted scene, pill controls, a pointer-following spotlight, a custom cursor, and Space Grotesk and Inter fonts. The contrast-ratio, minimum-size, large-text, and solid-panel rules no longer apply (see the visual design override in `accessibility.md`). One API fact was confirmed by reading the source: `transition`, `computeHoldProgress`, `decodePattern`, `applyDecodeResult`, and `matchingCharacters` are all pure, synchronous, and already exported from the barrel file. The real types were also read: `InputEvent` is `press-start | press-end | time-passed | mode-change`; `InputOutput` is `{ state, finishedPattern: string | null, recalibrationFlag }`; `applyDecodeResult(state, result)` returns `EditorOutput { state, event }`. No web research was done. The only core addition is `input-pipeline.ts`, which composes those functions.
 
 ## Architecture
 
@@ -320,7 +320,7 @@ export function accessibleTapeText(finishedResults: readonly DecodeResult[]): st
 ```
 `buildTapeModel` derives `symbols`/`invalid` from each `DecodeResult`'s own pattern text (every `DecodeResult` carries or implies its original pattern: `character`/`action` entries are re-derived via `encodeCharacter`/`SPECIAL_CODE_TABLE`, `invalid` entries carry `pattern` directly), so there is exactly one divider between groups and never a leading/trailing one (9.1, 9.2). `accessibleTapeText` renders the screen-reader string: decoded letters/action names in order, and the fixed phrase "unknown pattern entered" for each invalid group (9.9). The rendered pumpkin/ghost `<span>`s get `aria-hidden="true"`; the component additionally renders a visually-hidden element with `accessibleTapeText(...)` for screen readers.
 
-**`MorseChart.tsx`** — renders the fixed 43 entries from `matchingCharacters('')` once; on every `pendingPattern` change computes `highlighted = new Set(matchingCharacters(pendingPattern).map(entryKey))` and applies a `data-highlighted` attribute (never color-only, 10.7) to each of the 43 rows, so the highlighted set is always exactly `matchingCharacters(pendingPattern)` by construction (10.5, 10.6, 10.12, 10.13). Accessible label per entry is built by a pure helper:
+**`MorseChart.tsx`** — renders the fixed 43 entries from `matchingCharacters('')` once; on every `pendingPattern` change computes `highlighted = new Set(matchingCharacters(pendingPattern).map(entryKey))` and applies a `data-highlighted` attribute (never color-only, 10.7) to each of the 43 rows, so the highlighted set is always exactly `matchingCharacters(pendingPattern)` by construction (10.5, 10.6, 10.12, 10.13). The chart uses dot and dash marks, not pumpkins and ghosts (10.2): a dot is a small filled circle and a dash is a rounded bar, drawn by CSS from the `--pumpkin` and `--ghost-lilac` tokens (both become `--text` in Calm_Mode), so the component loads no images. The table order (A to Z, 1 to 9 and 0, `.` `,` `?`, then the four special codes) is cut into three columns (A to M, N to Z, numbers and punctuation) and a row of four special-code chips (10.11), with the SOS chip in `--sos`. While `pendingPattern` is not empty the section gets `data-filtering="true"`: matching rows glow with a soft `--pumpkin` background and an outline ring, and the other rows dim to 30% opacity (10.8). Accessible label per entry is built by a pure helper:
 ```ts
 // src/components/morse-chart-labels.ts
 export function entryAccessibleLabel(entry: MatchEntry): string; // "A, dot dash" / "Space, dot dash"
@@ -339,7 +339,7 @@ export type AnnouncementEvent =
 export function announcementText(event: AnnouncementEvent): string;
 ```
 
-**`PressButton.tsx`** — a real `<button>` per `SwitchId`, accessible name built from a fixed table (`"Switch, or Space key"`, etc.), `onPointerDown`/`onPointerUp` wired to `pressButtonHandlers(switchId)`, `min-width`/`min-height` of 96px via a CSS class, Space key explicitly **not** bound to `onKeyDown` activation (the browser's native `Enter`/click activation for `<button>` is kept; Space is prevented globally by `use-switch-controller`'s `keydown` listener before it would reach the button, so native Space-activates-button behavior never fires — 1 Space reservation, 15.13).
+**`PressButton.tsx`** — a real `<button>` per `SwitchId`, accessible name built from a fixed table (`"Switch, or Space key"`, etc.), `onPointerDown`/`onPointerUp` wired to `pressButtonHandlers(switchId)`, drawn as a large pill with a verb and a keyboard-key chip ("Hold" and "Space", or "Dot" and "J") and a magnetic pull (`data-magnetic`), Space key explicitly **not** bound to `onKeyDown` activation (the browser's native `Enter`/click activation for `<button>` is kept; Space is prevented globally by `use-switch-controller`'s `keydown` listener before it would reach the button, so native Space-activates-button behavior never fires — 1 Space reservation, 15.13).
 
 ### Features (`src/features/`)
 
@@ -404,7 +404,7 @@ No other browser storage or network call exists anywhere in this feature (15.11,
 
 *A property is a characteristic or behavior that should hold true across all valid executions of a system—essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
 
-**Redundancy review.** Several prework items described the same underlying rule from different acceptance criteria and are merged below: the key-mapping decision (1.1–1.6, 1.16, 1.17) is one property; the two held-switch-flush criteria (1.15, 1.18) are one property; the two metamorphic "visual layer never changes classification" criteria (8.4–8.6) are one property; the two "modal swallows all input except its one escape action" criteria (13.5, 14.14) are kept as two properties only because they guard two different modals with different escape actions and different protected state, but use the same shape; the Hold_Icon mapping-function properties (4.1, 4.4–4.6, 4.11, 4.12) are expressed as one property over the ring fraction and the Angel_Piece position and opacity, since they share the same proof obligation; the token-contrast property subsumes 10.8, 11.1's contrast clause, 13.12, 14.2–14.3, and 14.11's contrast clause; the cycle-limit property family (7.3, 14.7, 14.8) is three separate properties because they bound three different signals (lit-face cycles, tone repeats, glow cycles) with different numeric limits, even though the sliding-window technique is shared.
+**Redundancy review.** Several prework items described the same underlying rule from different acceptance criteria and are merged below: the key-mapping decision (1.1–1.6, 1.16, 1.17) is one property; the two held-switch-flush criteria (1.15, 1.18) are one property; the two metamorphic "visual layer never changes classification" criteria (8.4–8.6) are one property; the two "modal swallows all input except its one escape action" criteria (13.5, 14.14) are kept as two properties only because they guard two different modals with different escape actions and different protected state, but use the same shape; the Hold_Icon mapping-function properties (4.1, 4.4–4.6, 4.11, 4.12) are expressed as one property over the ring fraction and the Angel_Piece position and opacity, since they share the same proof obligation; the cycle-limit property family (7.3, 14.7, 14.8) is three separate properties because they bound three different signals (lit-face cycles, tone repeats, glow cycles) with different numeric limits, even though the sliding-window technique is shared.
 
 ### Property 1: Key mapping is a pure, total function of mode and key state
 
@@ -550,12 +550,6 @@ No other browser storage or network call exists anywhere in this feature (15.11,
 
 **Validates: Requirements 16.15**
 
-### Property 25: Every defined Tokens_File pair meets its required contrast ratio
-
-*For all* token pairs in `tokens.css` designated as text-on-background in either mode, the computed contrast ratio is at least 4.5:1; *for all* pairs designated as large-text, icon, or border pairs, the ratio is at least 3:1.
-
-**Validates: Requirements 16.9, 10.8, 11.1, 13.12, 14.2, 14.3, 14.11**
-
 ## Error Handling
 
 The UI layer never throws for input it cannot classify; it always has a defined fallback.
@@ -583,12 +577,12 @@ No new error type crosses into `src/core/`. Every browser-facing failure is caug
 
 ### Approach
 
-This feature spans pure logic (key mapping, tape/chart models, pipeline wiring, contrast math) and UI/browser wiring (DOM events, timers, `speechSynthesis`, focus, ARIA). The dual approach from `testing-standards.md` applies:
+This feature spans pure logic (key mapping, tape/chart models, pipeline wiring, pointer math) and UI/browser wiring (DOM events, timers, `speechSynthesis`, focus, ARIA). The dual approach from `testing-standards.md` applies:
 
-- **Property tests** (fast-check, ≥100 runs each) cover every pure, input-varying rule identified above — the 25 properties.
+- **Property tests** (fast-check, ≥100 runs each) cover every pure, input-varying rule identified above — the 24 properties.
 - **Unit and React Testing Library tests** cover fixed data, specific scenarios, accessibility facts, and the DOM/timer-dependent behaviors that the prework classified as `example` or `edge-case` (file loading failure, focus movement, exact fixed strings, timing windows measured with fake timers, keyboard-only and one-switch-only end-to-end flows required by 19.4 and 19.5).
 
-Every property-bearing pure function is extracted into its own small module precisely so it can be property-tested without mounting a component tree (`switch-key-mapping.ts`, `hold-icon-math.ts`, `telegraph-tape-model.ts`, `morse-chart-labels.ts`, `live-announcements.ts`, `src/core/morse/input-pipeline.ts`, a `contrast-ratio.ts` helper for Property 25). This mirrors the pattern already used successfully in `morse-core` and `switch-input`.
+Every property-bearing pure function is extracted into its own small module precisely so it can be property-tested without mounting a component tree (`switch-key-mapping.ts`, `hold-icon-math.ts`, `telegraph-tape-model.ts`, `morse-chart-labels.ts`, `live-announcements.ts`, `src/core/morse/input-pipeline.ts`). This mirrors the pattern already used successfully in `morse-core` and `switch-input`.
 
 ### Test environment (Requirement 19.6)
 
@@ -623,14 +617,14 @@ Generators are added to a new `src/test-support/main-screen-arbitraries.ts` (not
 | Angel_Piece | `data-angel-offset` is 0, 0.5, 1 at progress 0, 0.5, 1; moves by `transform` only; fades out over 250 ms with the ghost swap; returns in 250 ms on early release; `PLACEHOLDER(design):` text is in its source file (19.9); one `ANGEL_PIECE_PATH` constant; no Angel_Piece in two- and three-switch modes |
 | Hold animation CSS | every transition and animation lists only `transform` and `opacity`; the ring has no transition on `stroke-dashoffset` (19.8) |
 | Core pipeline (`input-pipeline.test.ts`) | null `finishedPattern` keeps `editingState` reference-equal; letter, space, undo, confirm, SOS, invalid patterns; pass-through of `time-passed` and `mode-change`; plus Properties 4 and 6; `morse-purity.test.ts` still passes |
-| Telegraph tape | ≥24×24 px symbol size in Halloween mode; `·`/`−` glyphs and contrast in Calm_Mode; empty-state hint |
-| Morse chart | all 43 entries visible at 1280×720 with no scroll; non-color highlight cue present |
-| Message area | font size ≥32px; accessible name "Message"; wraps without truncating |
+| Telegraph tape | `·`/`−` glyphs in Calm_Mode; empty-state hint |
+| Morse chart | 43 entries in three columns plus four special-code chips; dot and dash marks only, no icons; highlighted rows glow and others dim to 30% |
+| Message area | accessible name "Message"; caret drawn in CSS; wraps without truncating |
 | Speech | fallback text when `speechSynthesis` undefined; error announced and spoken text restored when message is empty; cancellation is not announced as an error |
 | SOS prompt | focus moves to Cancel on open; `role="alertdialog"`; fixed instruction text; Enter/pointer activation of both buttons |
 | Lantern alert | full-viewport within 100 ms; fixed strings; focus moves to Dismiss; dismiss stops tone within 200 ms and returns focus |
 | Settings | `aria-pressed` toggle; exactly one of three modes selected; Space does not activate; defaults are Halloween + 1-switch with no stored settings |
-| Accessibility | tab order matches visual order; focus outline contrast; unique accessible names; `lang="en"`, title "Ghost Key" |
+| Accessibility | tab order matches visual order; unique accessible names; `lang="en"`, title "Ghost Key" |
 | Starter content removal | none of the fixed starter strings/files remain; `npm run build`, `npm run lint`, `npm test` all pass |
 | Code organization | no literal color outside `tokens.css`; no `any`; named exports only; file naming conventions; `src/core/` purity unaffected (existing `morse-purity.test.ts` still passes unchanged) |
 | Keyboard-only and one-switch-only flows (19.4, 19.5) | one RTL test per required action, dispatching only `keydown`/`keyup` on `window` (no pointer events), for: type a letter, undo, space, confirm+speak, SOS confirm, SOS cancel, Lantern_Alert dismiss, Say_It_Again, settings change; a second pass restricted to the single `main` switch's key events only, covering: type a letter, undo, space, confirm, SOS confirm |
@@ -643,14 +637,14 @@ Generators are added to a new `src/test-support/main-screen-arbitraries.ts` (not
 | 2 (pipeline/time) | Property 3, Property 4, Property 5, Property 6 (4 and 6 live in `src/core/morse/input-pipeline.test.ts`), example tests for unmount cleanup and synchronous processing |
 | 3–7 (hold icon, ring, Angel_Piece, ghost transition, reduced motion/calm, animation limits) | Property 7, Property 8, Property 9, example tests for fixed durations and fallback rendering |
 | 8 (animation never changes input) | Property 12, example test for render-error fallback |
-| 9 (telegraph tape) | Property 13, Property 14, example tests for sizing/contrast/scroll |
-| 10 (Morse chart) | Property 15, Property 16, example tests for layout and non-color cue |
-| 11 (message area) | Property 6 (pass-through + undo round trip), example tests for font size and wrapping |
+| 9 (telegraph tape) | Property 13, Property 14, example tests for glyphs/scroll |
+| 10 (Morse chart) | Property 15, Property 16, example tests for layout and dim/glow styling |
+| 11 (message area) | Property 6 (pass-through + undo round trip), example tests for the caret and wrapping |
 | 12 (speech) | Property 17, example tests for fallback/error/cancellation branches |
 | 13 (SOS prompt) | Property 18, example tests for focus/roles/fixed text |
 | 14 (lantern alert) | Property 19, Property 20, Property 21, example tests for fixed text/focus/dismiss |
 | 15 (settings) | Property 22, Property 23, example tests for mount-time read and save-failure messaging |
-| 16 (accessibility) | Property 10, Property 24, Property 25, example tests for tab order/roles/sizes/lang |
+| 16 (accessibility) | Property 10, Property 24, example tests for tab order/roles/lang |
 | 17 (starter content removal) | Example/smoke tests asserting absence of fixed strings/files and a clean build/lint/test run |
 | 18 (code organization) | Structural/grep-style example tests, mirroring `morse-purity.test.ts` |
 | 19 (test process) | Satisfied by the fakes, runs ≥100, tags, and gating described above; no separate property |

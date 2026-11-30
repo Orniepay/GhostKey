@@ -49,10 +49,10 @@ Rules for every task below:
     - Unit tests: black on white is 21:1; identical colors are 1:1; the ratio is symmetric; the `design-system.md` examples hold (`--text` on `--bg` in Halloween about 14.7:1, calm `--text` on `--bg` about 13.1:1); bad input is rejected without a crash
     - _Requirements: 16.9, 19.11_
 
-  - [x] 2.3 Write property test for token contrast
-    - **Property 25: Every defined Tokens_File pair meets its required contrast ratio**
-    - Read the real `tokens.css`; list the designated text-on-background pairs (at least 4.5:1) and the large-text, icon, border, and focus-outline pairs (at least 3:1) for both modes; check every pair
-    - **Validates: Requirements 16.9, 10.8, 11.1, 13.12, 14.2, 14.3, 14.11**
+  - [x] 2.3 Token tests (Property 25 removed with the contrast-ratio rules)
+    - Contrast-ratio rules were removed by the Visual direction (v2) override. The token test now checks that `tokens.css` defines the v2 palette and that Calm mode defines every Halloween token.
+    - Read the real `tokens.css` for both modes
+    - **Validates: Requirement 16.9**
 
 - [x] 3. Test support (fakes and generators)
   - [x] 3.1 Create the fakes in `src/test-support/fakes.ts` with tests in `fakes.test.ts`

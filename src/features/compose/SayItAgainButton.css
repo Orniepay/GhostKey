@@ -1,0 +1,20 @@
+.say-again svg {
+  color: var(--pumpkin);
+}
+
+/* "Speech is not available" floats under the button, so the top bar does not jump. */
+.say-again__note {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: 260px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: 0.9rem;
+}

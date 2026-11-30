@@ -22,6 +22,7 @@ function blockSpace(event: KeyboardEvent<HTMLButtonElement>): void {
 
 export function SosPrompt({ onSend, onCancel, announce, pressButtonRef }: SosPromptProps) {
   const cancelRef = useRef<HTMLButtonElement>(null)
+
   const announceOpen = useEffectEvent(() => {
     announce(announcementText({ kind: 'sos-opened' }))
   })
@@ -37,33 +38,40 @@ export function SosPrompt({ onSend, onCancel, announce, pressButtonRef }: SosPro
   }
 
   return (
-    <div className="sos-prompt" role="alertdialog" aria-labelledby="sos-prompt-title" aria-describedby="sos-prompt-help">
-      <h2 id="sos-prompt-title" className="sos-prompt__title">
-        {SOS_PROMPT_TITLE}
-      </h2>
-      <p id="sos-prompt-help" className="sos-prompt__help">
-        {SOS_PROMPT_HELP}
-      </p>
-      <div className="sos-prompt__buttons">
-        <button
-          type="button"
-          className="sos-prompt__button"
-          onClick={() => finish(onSend)}
-          onKeyDown={blockSpace}
-          onKeyUp={blockSpace}
-        >
-          Send alert
-        </button>
-        <button
-          type="button"
-          className="sos-prompt__button"
-          ref={cancelRef}
-          onClick={() => finish(onCancel)}
-          onKeyDown={blockSpace}
-          onKeyUp={blockSpace}
-        >
-          Cancel
-        </button>
+    <div className="sos-overlay">
+      <div
+        className="sos-prompt glass"
+        role="alertdialog"
+        aria-labelledby="sos-prompt-title"
+        aria-describedby="sos-prompt-help"
+      >
+        <h2 id="sos-prompt-title" className="sos-prompt__title">
+          {SOS_PROMPT_TITLE}
+        </h2>
+        <p id="sos-prompt-help" className="sos-prompt__help">
+          {SOS_PROMPT_HELP}
+        </p>
+        <div className="sos-prompt__buttons">
+          <button
+            type="button"
+            className="sos-prompt__button pill pill--large pill--danger"
+            onClick={() => finish(onSend)}
+            onKeyDown={blockSpace}
+            onKeyUp={blockSpace}
+          >
+            Send alert
+          </button>
+          <button
+            type="button"
+            className="sos-prompt__button pill pill--large"
+            ref={cancelRef}
+            onClick={() => finish(onCancel)}
+            onKeyDown={blockSpace}
+            onKeyUp={blockSpace}
+          >
+            Cancel
+          </button>
+        </div>
       </div>
     </div>
   )

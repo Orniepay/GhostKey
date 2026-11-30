@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from 'react'
 import {
   EMPTY_EDITING_STATE,
   createInitialInputState,
@@ -7,8 +16,10 @@ import {
   type InputState,
   type PipelineResult,
 } from './core/morse'
-import sceneImage from './assets/scenes/halloween-background.png'
+import { Brand } from './components/Brand'
+import { CustomCursor } from './components/CustomCursor'
 import { LiveRegion } from './components/LiveRegion'
+import { Backdrop } from './components/scenes/Backdrop'
 import { SayItAgainButton, SPEECH_UNAVAILABLE_TEXT } from './features/compose/SayItAgainButton'
 import { MessageArea } from './features/compose/MessageArea'
 import { resolveSpeakRequest } from './features/compose/speech-actions'
@@ -19,6 +30,7 @@ import { SosPrompt } from './features/sos/SosPrompt'
 import { sosTransition, type UiMode } from './features/sos/sos-state'
 import { announcementText, pressAnnouncementEvent } from './hooks/live-announcements'
 import { useLiveAnnouncer } from './hooks/use-live-announcer'
+import { usePointerEffects } from './hooks/use-pointer-effects'
 import { useReducedMotion } from './hooks/use-reduced-motion'
 import { useSettings } from './hooks/use-settings'
 import { useSwitchController } from './hooks/use-switch-controller'
@@ -205,6 +217,9 @@ export function App({
     document.documentElement.setAttribute('lang', 'en')
   }, [theme])
 
+  // Spotlight on glass cards and magnetic pull on big buttons. Both are off in Calm mode.
+  usePointerEffects({ spotlight: !settings.calmMode, magnetic: !settings.calmMode && !reducedMotion })
+
   // The Press_Button gets focus back after the prompt or alert closes.
   const pressButtonRef = useMemo<RefObject<HTMLElement | null>>(
     () => ({
@@ -236,22 +251,33 @@ export function App({
 
   return (
     <div className="app" data-calm={settings.calmMode}>
-      {settings.calmMode ? null : <img className="app__scene" src={sceneImage} alt="" />}
-      <header className="app__panel app__header">
-        <h1 className="app__title">Ghost Key</h1>
+      {settings.calmMode ? null : <Backdrop />}
+      <CustomCursor calm={settings.calmMode} reducedMotion={reducedMotion} matchMedia={matchMedia} />
+      <header className="topbar glass" data-reveal style={{ '--reveal-i': 0 } as CSSProperties}>
+        <Brand />
+        <div className="topbar__controls">
+          <SettingsPanel
+            calmMode={settings.calmMode}
+            switchMode={settings.switchMode}
+            setCalmMode={settings.setCalmMode}
+            setSwitchMode={settings.setSwitchMode}
+            saveFailed={settings.saveFailed}
+            dismissSaveFailed={settings.dismissSaveFailed}
+          />
+          <div className="topbar__speech" role="group" aria-label="Speech">
+            <SayItAgainButton
+              speechService={speechService}
+              message={screen.editing.text}
+              lastSpokenMessage={screen.lastSpoken}
+              announce={announce}
+              onRestoreIfEmpty={restoreIfEmpty}
+            />
+            {screen.speechUnavailable ? <p className="say-again__note">{SPEECH_UNAVAILABLE_TEXT}</p> : null}
+          </div>
+        </div>
       </header>
       <main className="app__main">
         <MessageArea text={screen.editing.text} />
-        <section className="app__panel app__speech" aria-label="Speech">
-          <SayItAgainButton
-            speechService={speechService}
-            message={screen.editing.text}
-            lastSpokenMessage={screen.lastSpoken}
-            announce={announce}
-            onRestoreIfEmpty={restoreIfEmpty}
-          />
-          {screen.speechUnavailable ? <p>{SPEECH_UNAVAILABLE_TEXT}</p> : null}
-        </section>
         <InputArea
           mode={settings.switchMode}
           calmMode={settings.calmMode}
@@ -261,14 +287,6 @@ export function App({
           pressButtonHandlers={controller.pressButtonHandlers}
           clock={clock}
           matchMedia={matchMedia}
-        />
-        <SettingsPanel
-          calmMode={settings.calmMode}
-          switchMode={settings.switchMode}
-          setCalmMode={settings.setCalmMode}
-          setSwitchMode={settings.setSwitchMode}
-          saveFailed={settings.saveFailed}
-          dismissSaveFailed={settings.dismissSaveFailed}
         />
       </main>
       {screen.uiMode === 'sos-prompt' ? (

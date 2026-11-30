@@ -1,15 +1,106 @@
+/*
+ * The input area is transparent to the page grid (see App.css), so its three parts
+ * land in the left and right columns: tape and hold stage on the left, chart on the right.
+ */
 .input-area {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  background: var(--panel);
-  color: var(--text);
+  display: contents;
 }
 
-.input-area__icon {
+.input-area__tape {
+  grid-area: tape;
+  min-width: 0;
+}
+
+.input-area__stage {
+  grid-area: stage;
+  min-width: 0;
+}
+
+.input-area__chart {
+  grid-area: chart;
+  min-width: 0;
+  position: sticky;
+  top: 104px;
+  align-self: start;
+}
+
+@media (max-width: 1020px) {
+  .input-area__chart {
+    position: static;
+  }
+}
+
+/* The hold stage: no card, the pumpkin floats over the scene. */
+.hold-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 8px 0 12px;
+}
+
+.hold-stage__orb {
+  position: relative;
   display: flex;
   justify-content: center;
+  width: 100%;
+}
+
+/* Soft amber glow on the ground under the pumpkin. */
+.hold-stage__glow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -18px;
+  width: min(420px, 90%);
+  height: 120px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--pumpkin) 55%, transparent) 0%,
+    color-mix(in srgb, var(--pumpkin-deep) 22%, transparent) 40%,
+    transparent 70%
+  );
+  filter: blur(20px);
+  opacity: 0.55;
+  transform: scale(1);
+  transition:
+    opacity 400ms ease,
+    transform 400ms var(--ease-out);
+  animation: hold-stage-breathe 6s ease-in-out infinite;
+}
+
+.hold-stage[data-held='true'] .hold-stage__glow {
+  opacity: 0.95;
+  transform: scale(1.12);
+}
+
+@keyframes hold-stage-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Gentle float. Only transform moves. */
+.hold-stage__float {
+  display: flex;
+  justify-content: center;
+  animation: hold-stage-float 7s ease-in-out infinite;
+}
+
+@keyframes hold-stage-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 .input-area__buttons {
@@ -17,4 +108,28 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 16px;
+  width: 100%;
+}
+
+.hold-stage__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+:root[data-theme="calm"] .hold-stage__glow {
+  display: none;
+}
+
+:root[data-theme="calm"] .hold-stage__float {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold-stage__glow,
+  .hold-stage__float {
+    animation: none;
+  }
 }

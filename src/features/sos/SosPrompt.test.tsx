@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { createRef } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
@@ -30,12 +29,6 @@ describe('SosPrompt', () => {
     expect(dialog).toBeTruthy()
     expect(screen.getByText('Send SOS alert?').textContent).toBe('Send SOS alert?')
     expect(screen.getByText('Short press: send. Undo code: cancel.')).toBeTruthy()
-  })
-
-  it('uses a font size of at least 32px for the title, set in CSS', () => {
-    const css = readFileSync('src/features/sos/SosPrompt.css', 'utf8')
-    const rule = /\.sos-prompt__title\s*\{[^}]*font-size:\s*([\d.]+)rem/.exec(css)
-    expect(Number(rule?.[1]) * 16).toBeGreaterThanOrEqual(32)
   })
 
   it('has Send alert and Cancel buttons and moves focus to Cancel on open', () => {

@@ -1,15 +1,34 @@
 /* Shared base styles. Colors come only from tokens.css. */
+:root {
+  --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: dark;
+}
+
+:root[data-theme="calm"] {
+  color-scheme: light;
+}
+
 html {
   background: var(--bg);
   color: var(--text);
 }
 
+/*
+ * The page itself paints nothing, so the fixed scene layer behind the app is never covered.
+ * (A solid body background used to hide the painted scene.)
+ */
 body {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 1.25rem; /* 20px body text */
-  line-height: 1.4;
-  background: var(--bg);
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  background: transparent;
   color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 button,
@@ -19,14 +38,51 @@ label {
 }
 
 button {
-  min-width: 24px;
-  min-height: 24px;
   cursor: pointer;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
 :focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Staggered fade-and-rise on load. Set --reveal-i on each element to order them. */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-reveal] {
+  animation: reveal-rise 700ms var(--ease-out) both;
+  animation-delay: calc(var(--reveal-i, 0) * 110ms);
+}
+
+:root[data-theme="calm"] [data-reveal] {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -34,6 +90,7 @@ button {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { contrastRatio, parseHexColor, readTokens, relativeLuminance } from './contrast-ratio';
 
 describe('parseHexColor', () => {
@@ -67,21 +66,5 @@ describe('readTokens', () => {
 
   it('returns empty maps for empty input', () => {
     expect(readTokens('')).toEqual({ halloween: {}, calm: {} });
-  });
-});
-
-describe('design-system.md examples (real tokens.css)', () => {
-  const tokens = readTokens(readFileSync('src/styles/tokens.css', 'utf8'));
-
-  it('Halloween --text on --bg is about 14.7:1', () => {
-    const ratio = contrastRatio(tokens.halloween['--text'], tokens.halloween['--bg']);
-    expect(ratio).toBeGreaterThan(14.6);
-    expect(ratio).toBeLessThan(14.8);
-  });
-
-  it('Calm --text on --bg is about 13.1:1', () => {
-    const ratio = contrastRatio(tokens.calm['--text'], tokens.calm['--bg']);
-    expect(ratio).toBeGreaterThan(13.0);
-    expect(ratio).toBeLessThan(13.2);
   });
 });

@@ -1,23 +1,114 @@
+/*
+ * The big press pill. Only transform and opacity are transitioned here.
+ * The glow is a blurred layer behind the button whose opacity fades in.
+ */
 .press-button {
-  min-width: 96px;
-  min-height: 96px;
-  padding: 12px 24px;
+  --lift: 0px;
+  --press: 1;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  min-width: 270px;
+  min-height: 76px;
+  padding: 0 1.6rem 0 2.2rem;
+  font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--text);
-  background: var(--panel);
-  border: 3px solid var(--border);
-  border-radius: 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
+  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px)) translateY(var(--lift)) scale(var(--press));
+  transition: transform 220ms var(--ease-out);
+}
+
+/* Glow behind the button. */
+.press-button::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--gradient-accent);
+  filter: blur(22px);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+/* The pill itself: dark inside, gradient hairline around. */
+.press-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1.5px solid transparent;
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--bg-raised), var(--bg-raised)) padding-box,
+    var(--gradient-accent) border-box;
+}
+
+.press-button:hover {
+  --lift: -2px;
+}
+
+.press-button:hover::before {
+  opacity: 0.45;
+}
+
+.press-button:active {
+  --press: 0.97;
 }
 
 .press-button[data-held='true'] {
-  border-color: var(--glow);
+  --press: 0.97;
 }
 
-.press-button:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
+.press-button[data-held='true']::before {
+  opacity: 0.8;
+}
+
+.press-button__key {
+  color: var(--text);
+}
+
+:root[data-theme="calm"] .press-button {
+  --lift: 0px;
+  --mag-x: 0px;
+  --mag-y: 0px;
+  transition: none;
+  color: var(--text);
+}
+
+:root[data-theme="calm"] .press-button::before {
+  display: none;
+}
+
+:root[data-theme="calm"] .press-button::after {
+  background:
+    linear-gradient(var(--bg-raised), var(--bg-raised)) padding-box,
+    linear-gradient(var(--text), var(--text)) border-box;
+}
+
+:root[data-theme="calm"] .press-button[data-held='true']::after {
+  background:
+    linear-gradient(var(--accent), var(--accent)) padding-box,
+    linear-gradient(var(--accent), var(--accent)) border-box;
+}
+
+:root[data-theme="calm"] .press-button[data-held='true'] {
+  color: var(--on-accent);
+}
+
+@media (max-width: 520px) {
+  .press-button {
+    min-width: 0;
+    width: 100%;
+  }
 }

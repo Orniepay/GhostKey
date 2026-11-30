@@ -8,10 +8,10 @@ import { pendingPattern } from '../test-support/main-screen-arbitraries'
 import { MorseChart } from './MorseChart'
 import { entryAccessibleLabel } from './morse-chart-labels'
 
-function renderChart(pending = '', calm = false, reduced = false, iconSize?: number) {
+function renderChart(pending = '', calm = false, reduced = false) {
   const fake = createFakeMatchMedia(reduced)
   return render(
-    <MorseChart pendingPattern={pending} calm={calm} iconSize={iconSize} matchMedia={fake.matchMedia} />,
+    <MorseChart pendingPattern={pending} calm={calm} matchMedia={fake.matchMedia} />,
   )
 }
 
@@ -38,44 +38,69 @@ describe('MorseChart', () => {
     }
   })
 
-  it('draws a mark under every symbol and icons in Halloween mode', () => {
+  it('draws one dot or dash mark for every symbol, and no pumpkins or ghosts', () => {
     renderChart()
     const symbols = screen.getAllByTestId('chart-symbol')
     const total = matchingCharacters('').reduce((n, e) => n + e.pattern.length, 0)
     expect(symbols).toHaveLength(total)
     for (const s of symbols) {
-      expect(within(s).getAllByTestId('chart-mark')).toHaveLength(1)
-      expect(within(s).getAllByTestId('chart-icon')).toHaveLength(1)
+      const marks = within(s).getAllByTestId('chart-mark')
+      expect(marks).toHaveLength(1)
+      expect(marks[0].className).toContain(s.getAttribute('data-symbol') === '.' ? 'mark--dot' : 'mark--dash')
     }
+    expect(screen.queryAllByTestId('chart-icon')).toHaveLength(0)
+    expect(document.querySelector('img')).toBeNull()
   })
 
-  it('draws marks only in Calm mode', () => {
+  it('draws marks only in Calm mode too', () => {
     renderChart('', true)
     expect(screen.queryAllByTestId('chart-icon')).toHaveLength(0)
     expect(document.querySelector('img')).toBeNull()
     expect(screen.getAllByTestId('chart-mark').length).toBeGreaterThan(0)
   })
 
-  it('draws marks only when the icon face is narrower than 16 px', () => {
-    renderChart('', false, false, 15)
-    expect(screen.queryAllByTestId('chart-icon')).toHaveLength(0)
-    expect(screen.getAllByTestId('chart-mark').length).toBeGreaterThan(0)
+  it('lays the entries out like the classic chart: A to M, N to Z, then numbers and punctuation', () => {
+    renderChart()
+    const lists = [...document.querySelectorAll('.morse-chart__columns > ul')]
+    expect(lists).toHaveLength(3)
+    const names = lists.map((list) =>
+      [...list.querySelectorAll('.morse-chart__name')].map((el) => el.textContent).join(''),
+    )
+    expect(names).toEqual(['ABCDEFGHIJKLM', 'NOPQRSTUVWXYZ', '1234567890.,?'])
   })
 
+  it('shows the four special codes as chips under the columns, with SOS marked', () => {
+    renderChart()
+    const chips = [...document.querySelectorAll('.morse-chart__specials > li')]
+    expect(chips.map((chip) => chip.querySelector('.morse-chart__name')?.textContent)).toEqual([
+      'Space',
+      'Confirm',
+      'Undo',
+      'SOS',
+    ])
+    expect(chips.map((chip) => chip.getAttribute('data-action'))).toEqual(['space', 'confirm', 'undo', 'sos'])
+    const css = readFileSync('src/components/MorseChart.css', 'utf8')
+    expect(css).toMatch(/\[data-action='sos'\]\s*\{[^}]*var\(--sos\)/)
+  })
   it('highlights every entry while the pending pattern is empty', () => {
     renderChart('')
     expect(litLabels()).toHaveLength(43)
   })
 
-  it('highlights exactly the matching entries, with a border cue only on those', () => {
+  it('highlights exactly the matching entries and dims the others to about 30 percent', () => {
     renderChart('.-')
     expect(litLabels()).toEqual(matchingCharacters('.-').map(entryAccessibleLabel))
     expect(litLabels()).toHaveLength(9) // A R W L P J 1 period, and the confirm code
+    expect(screen.getByTestId('morse-chart').getAttribute('data-filtering')).toBe('true')
     const css = readFileSync('src/components/MorseChart.css', 'utf8')
-    expect(css).toMatch(/\[data-highlighted='true'\]\s*\{[^}]*border:\s*4px solid/)
-    expect(css).toMatch(/\.morse-chart__entry\s*\{[^}]*border:\s*1px dotted/)
+    expect(css).toMatch(/\[data-filtering='true'\]\s+\.morse-chart__entry\s*\{[^}]*opacity:\s*0\.3/)
+    expect(css).toMatch(/\[data-highlighted='true'\]\s*\{[^}]*opacity:\s*1[^}]*background:[^}]*var\(--pumpkin\)/)
   })
 
+  it('does not dim anything while no symbol is pending', () => {
+    renderChart('')
+    expect(screen.getByTestId('morse-chart').getAttribute('data-filtering')).toBe('false')
+  })
   it('highlights nothing but keeps all 43 entries when nothing matches', () => {
     renderChart('------')
     expect(litLabels()).toHaveLength(0)
@@ -89,7 +114,7 @@ describe('MorseChart', () => {
 
   it('has no transition with reduced motion and a slow one without', () => {
     const css = readFileSync('src/components/MorseChart.css', 'utf8')
-    expect(css).toMatch(/\[data-reduced-motion='false'\][^{]*\{[^}]*transition:\s*color 200ms/)
+    expect(css).toMatch(/\[data-reduced-motion='false'\][^{]*\{[^}]*transition:\s*opacity 220ms/)
     expect(css).toMatch(/\.morse-chart__entry\s*\{[^}]*transition:\s*none/)
     renderChart('', false, true)
     expect(screen.getByTestId('morse-chart').getAttribute('data-reduced-motion')).toBe('true')

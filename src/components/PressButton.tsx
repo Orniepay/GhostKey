@@ -20,11 +20,12 @@ const PRESS_BUTTON_NAMES: Readonly<Record<SwitchId, string>> = {
   next: 'Next switch, or L key',
 }
 
-const VISIBLE_LABELS: Readonly<Record<SwitchId, string>> = {
-  main: 'Space',
-  dot: 'J',
-  dash: 'K',
-  next: 'L',
+/** What the pill shows: a short verb and the keyboard key it answers to. */
+const VISIBLE_LABELS: Readonly<Record<SwitchId, { readonly verb: string; readonly key: string }>> = {
+  main: { verb: 'Hold', key: 'Space' },
+  dot: { verb: 'Dot', key: 'J' },
+  dash: { verb: 'Dash', key: 'K' },
+  next: { verb: 'Next', key: 'L' },
 }
 
 /** The window-level switch controller owns Space, so the button must not click on it. */
@@ -37,6 +38,7 @@ export function PressButton({ switchId, handlers, held = false, onActivate }: Pr
     <button
       type="button"
       className="press-button"
+      data-magnetic
       data-switch={switchId}
       data-held={held}
       aria-label={PRESS_BUTTON_NAMES[switchId]}
@@ -48,7 +50,12 @@ export function PressButton({ switchId, handlers, held = false, onActivate }: Pr
       onKeyUp={blockSpace}
       onClick={onActivate}
     >
-      <span aria-hidden="true">{VISIBLE_LABELS[switchId]}</span>
+      <span className="press-button__verb" aria-hidden="true">
+        {VISIBLE_LABELS[switchId].verb}
+      </span>
+      <span className="key-chip press-button__key" aria-hidden="true">
+        {VISIBLE_LABELS[switchId].key}
+      </span>
     </button>
   )
 }

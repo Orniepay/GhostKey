@@ -1,46 +1,96 @@
 /*
  * Ghost Key color tokens.
  * This is the only file in the project that may contain a color value.
- * Every other CSS or TSX file must use var(--token-name).
+ * Every other CSS or TSX file must use var(--token-name), or color-mix() of tokens.
  *
  * Mode is chosen by the data-theme attribute on the root element:
  *   <html data-theme="halloween">  (default, also used when no attribute is set)
  *   <html data-theme="calm">
  *
- * Contrast (WCAG 2.2 AA, checked against the --panel or --bg named below):
- *   text pairs need 4.5:1; large text, icons, borders, and focus need 3:1.
- * Each block lists its pairs so the token test can check them.
+ * Visual direction (v2): midnight base, translucent glass, pumpkin amber and ghost lilac.
+ * Both modes define the same token names, so components never need to know the mode.
  */
 
 /* Halloween mode (default) */
 :root,
 :root[data-theme="halloween"] {
-  --bg: #1E1830;
-  --panel: #2A2340;
-  --text: #F3EDE4;          /* on --bg 14.7:1 */
-  --text-muted: #C9BFD6;    /* on --bg 9.7:1 */
-  --text-faded: #A79DB8;    /* on --panel about 5.8:1. Entries that no longer match. */
-  --pumpkin: #C2610A;       /* large headings and icon only, never small text */
-  --ghost: #FEFEFE;         /* icon */
-  --glow: #FFB547;          /* on --bg 9.7:1. Lit pumpkin, ghost glow, hold ring, SOS lantern. */
-  --on-glow: #1E1830;       /* text on a --glow background, about 9.7:1 */
-  --border: #8E80B0;        /* on --panel about 4.1:1 */
-  --focus: #FFB547;         /* focus outline, on --panel and --bg above 3:1 */
+  /* Base */
+  --bg: #07060B;
+  --bg-raised: #0E0B16;
+
+  /* Glass surfaces */
+  --surface: rgba(17, 13, 28, 0.55);
+  --panel: var(--surface);
+  --border: rgba(255, 255, 255, 0.08);       /* hairline */
+  --highlight: rgba(255, 255, 255, 0.12);    /* top-edge light */
+  --scrim: rgba(7, 6, 11, 0.62);             /* dark layer behind modals */
+
+  /* Text */
+  --text: #EEEAF7;
+  --text-muted: #9C94B3;
+  --text-faded: var(--text-muted);
+
+  /* Accents */
+  --pumpkin: #FFA53A;
+  --pumpkin-deep: #F27A1A;
+  --ghost-lilac: #B9A4FF;
+  --ghost-white: #F6F3FF;
+  --ghost: var(--ghost-white);
+  --glow: var(--pumpkin);                    /* lit pumpkin, hold ring, lantern */
+  --on-glow: #07060B;                        /* text on an amber background */
+  --sos: #FF5A5F;
+  --on-sos: #07060B;                         /* text on a red background */
+  --focus: var(--ghost-lilac);
+
+  /* Gradients */
+  --gradient-accent: linear-gradient(110deg, var(--pumpkin) 0%, var(--ghost-lilac) 100%);
+
+  /* Scene layers */
+  --star: #F6F3FF;
+  --fog: #B9A4FF;
+  --fog-warm: #F27A1A;
+
+  /* Effects (a blur of 0 and shadow of none in Calm mode) */
+  --glass-blur: 22px;
+  --shadow-card: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --shadow-pill: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
-/* Calm mode: warm paper look, no scene, no glow */
+/* Calm mode: warm paper look, no scene, no blur, no glow */
 :root[data-theme="calm"] {
   --bg: #F4EFE6;
+  --bg-raised: #F4EFE6;
+
+  --surface: #F4EFE6;
   --panel: #F4EFE6;
-  --text: #2B2433;          /* on --bg 13.1:1. Text and dot and dash marks. */
-  --text-muted: #5A5160;    /* on --bg about 6.6:1 */
-  --text-faded: #6E6575;    /* on --bg about 4.8:1 */
-  --accent: #1F5F5B;        /* on --bg 6.4:1. Focus outline, selected item, hold ring. */
-  --on-accent: #F4EFE6;     /* text on an --accent background, 6.4:1 */
+  --border: #6E6575;
+  --highlight: #F4EFE6;
+  --scrim: rgba(43, 36, 51, 0.55);
+
+  --text: #2B2433;          /* text and dot and dash marks */
+  --text-muted: #5A5160;
+  --text-faded: #6E6575;
+
+  --accent: #1F5F5B;        /* focus outline, selected item, hold ring */
+  --on-accent: #F4EFE6;
   --pumpkin: var(--text);   /* calm mode shows plain marks instead of icons */
+  --pumpkin-deep: var(--text);
+  --ghost-lilac: var(--text);
+  --ghost-white: var(--bg);
   --ghost: var(--text);
   --glow: var(--accent);    /* no glow in calm mode; any glow color use stays plain */
   --on-glow: var(--on-accent);
-  --border: #6E6575;        /* on --panel about 4.8:1 */
+  --sos: #A4262C;
+  --on-sos: #F4EFE6;
   --focus: var(--accent);
+
+  --gradient-accent: linear-gradient(var(--accent), var(--accent));
+
+  --star: var(--bg);
+  --fog: var(--bg);
+  --fog-warm: var(--bg);
+
+  --glass-blur: 0px;
+  --shadow-card: none;
+  --shadow-pill: none;
 }

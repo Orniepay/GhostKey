@@ -1,29 +1,36 @@
 /* Colors come only from tokens.css. Only opacity and transform are transitioned. */
 
+/* The hero of the screen: the art is about 220 px wide inside a 260 px stage with the ring around it. */
 .hold-icon {
   position: relative;
   display: inline-block;
-  width: calc(var(--hold-icon-size, 128px) + 32px);
-  height: calc(var(--hold-icon-size, 128px) + 32px);
+  width: var(--hold-stage-size, 260px);
+  height: var(--hold-stage-size, 260px);
+  max-width: 100%;
   color: var(--text);
 }
 
+/* A static glow on the ring. The filter never changes; only the arc length does. */
 .hold-icon__ring {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--glow) 70%, transparent));
 }
 
 .hold-icon__art {
   position: absolute;
-  inset: 16px;
+  inset: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+/* The svg keeps its 128 px size attributes. CSS scales it up to fill the art area. */
 .hold-icon__art svg {
   display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
 
@@ -73,8 +80,8 @@
 /* Calm marks: the SVG shape is a mask, filled with a token color. */
 .hold-icon__mark {
   display: block;
-  width: 96px;
-  height: 96px;
+  width: 140px;
+  height: 140px;
   background: var(--text);
   mask-image: var(--mark-url);
   mask-repeat: no-repeat;

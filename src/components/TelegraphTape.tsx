@@ -131,7 +131,7 @@ export function TelegraphTape({
   return (
     <div
       ref={scrollRef}
-      className="telegraph-tape"
+      className="telegraph-tape glass"
       role="region"
       aria-label="Telegraph tape"
       tabIndex={0}

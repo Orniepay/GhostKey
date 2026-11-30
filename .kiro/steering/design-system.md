@@ -5,6 +5,19 @@ fileMatchPattern: ["**/*.tsx", "**/*.css"]
 
 # Design system: Ghost Key
 
+## Visual direction (v2)
+This section overrides every older rule below that conflicts with it.
+- Inspiration: Cuberto's Wickret site (playful smooth motion, floating illustrated objects, bold headline typography, pill buttons, a custom cursor that grows over buttons, magnetic buttons), Linear (dark interface, fine 1px borders, soft glows, a spotlight glow that follows the pointer across cards, keyboard-key chips), and Stripe (rich animated gradients). Halloween mood, premium and modern, never a plain web form.
+- Palette (all in tokens.css): near-black midnight base, translucent dark glass surfaces, pumpkin amber and ghost lilac as the two accents, amber-to-lilac gradients for the title, borders and active states, soft white text with muted lilac-gray secondary text.
+- Type: Space Grotesk for display text and Inter for interface text, from Google Fonts. Large, confident headings. No horror fonts.
+- Surfaces: floating glass cards with background blur, a 1px faint light border, a soft highlight on the top edge, 20 to 28px rounded corners, soft shadows, and a pointer-following spotlight glow.
+- Controls: pill buttons with a gradient hairline border, glow and a slight lift on hover, a slight press-in on click, and a magnetic pull toward the pointer on big buttons. Segmented control for switch mode, a toggle switch for Calm mode, small inline SVG icons.
+- Custom cursor (pointer devices only): a small glowing dot with a trailing ring that grows over buttons.
+- Motion: staggered fade-and-rise on load, smooth 200 to 400ms transitions, slow ambient loops (fog, twinkling stars, floating). Nothing strobes faster than 3 times a second. Reduced motion turns ambient and cursor motion off.
+- Morse chart: a compact reference card laid out like the classic international Morse chart, in three columns (A to M, N to Z, numbers then punctuation). Each row is a bold character followed by its code drawn as dots (small filled circles) and dashes (rounded bars). Matching rows glow; the rest dim. Special codes as four chips underneath. Pumpkins and ghosts live in the hold stage and the tape, not in the chart.
+- The hold icon is the hero of the screen (about 220px).
+- Calm mode: the same layout as a warm paper theme with no blur, glow, cursor or ambient motion.
+
 ## Two modes
 - **Halloween mode (default):** Person 3's painted Halloween night scene with subtle coded animation, pumpkin and ghost icons, and glow effects.
 - **Calm mode:** a warm, paper-like light theme with no scene, no glow, and no animation. Pumpkins and ghosts become simple dot and dash marks.

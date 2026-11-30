@@ -1,0 +1,91 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.brand__icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  animation: brand-bob 5s ease-in-out infinite;
+}
+
+.brand__ghost-body {
+  fill: var(--ghost-white);
+}
+
+.brand__ghost-eye {
+  fill: var(--bg-raised);
+}
+
+.brand__title {
+  --letter-width: 0.6em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/*
+ * Each letter paints its own slice of one shared gradient and is clipped to its glyph.
+ * (Clipping the whole heading would hide letters that are animating with a transform.)
+ */
+.brand__letter {
+  display: inline-block;
+  background: var(--gradient-accent);
+  background-size: calc(var(--letter-count, 9) * var(--letter-width)) 100%;
+  background-position: calc(var(--letter-i, 0) * var(--letter-width) * -1) 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: brand-letter 650ms var(--ease-out) both;
+  animation-delay: calc(250ms + var(--letter-i, 0) * 55ms);
+}
+
+@keyframes brand-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes brand-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+:root[data-theme="calm"] .brand__icon,
+:root[data-theme="calm"] .brand__letter {
+  animation: none;
+}
+
+:root[data-theme="calm"] .brand__letter {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--text);
+}
+
+:root[data-theme="calm"] .brand__ghost-body {
+  fill: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand__icon {
+    animation: none;
+  }
+}

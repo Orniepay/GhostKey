@@ -11,8 +11,8 @@
 }
 
 .lantern-alert--halloween {
-  background: var(--glow);
-  color: var(--on-glow);
+  background: var(--bg);
+  color: var(--text);
 }
 
 .lantern-alert--calm {
@@ -20,35 +20,42 @@
   color: var(--text);
 }
 
-/* The glow only changes opacity. One full cycle takes 4 s, so it never flashes. */
+/* A big amber bloom that breathes. Only opacity changes, and one cycle takes 3.6 s, so it never flashes. */
 .lantern-alert__glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center, var(--text) 0%, var(--glow) 70%);
-  opacity: 0.35;
-  animation: lantern-alert-glow 4s ease-in-out infinite;
+  background:
+    radial-gradient(
+      ellipse 65% 60% at 50% 50%,
+      var(--pumpkin) 0%,
+      color-mix(in srgb, var(--pumpkin-deep) 70%, transparent) 32%,
+      color-mix(in srgb, var(--pumpkin-deep) 22%, transparent) 58%,
+      transparent 80%
+    );
+  opacity: 0.6;
+  animation: lantern-alert-glow 3.6s ease-in-out infinite;
   pointer-events: none;
 }
 
 .lantern-alert--steady .lantern-alert__glow {
   animation: none;
-  opacity: 0.35;
+  opacity: 0.6;
 }
 
 @keyframes lantern-alert-glow {
   0%,
   100% {
-    opacity: 0.15;
+    opacity: 0.35;
   }
   50% {
-    opacity: 0.5;
+    opacity: 0.85;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .lantern-alert__glow {
     animation: none;
-    opacity: 0.35;
+    opacity: 0.6;
   }
 }
 
@@ -57,47 +64,68 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
   padding: 24px;
   text-align: center;
 }
 
 .lantern-alert__title {
   margin: 0;
-  font-size: 3.5rem;
-  line-height: 1.2;
+  font-size: 6rem;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--ghost-white);
+  text-shadow: 0 4px 44px color-mix(in srgb, var(--bg) 80%, transparent);
 }
 
 .lantern-alert__help {
   margin: 0;
-  font-size: 1.75rem;
   max-width: 40ch;
+  font-size: 1.6rem;
+  color: var(--ghost-white);
+  text-shadow: 0 2px 24px color-mix(in srgb, var(--bg) 80%, transparent);
+}
+
+@media (max-width: 720px) {
+  .lantern-alert__title {
+    font-size: 3.4rem;
+  }
+
+  .lantern-alert__help {
+    font-size: 1.25rem;
+  }
 }
 
 .lantern-alert__button {
-  min-width: 48px;
-  min-height: 48px;
-  padding: 12px 32px;
-  font-size: 1.75rem;
-  border-radius: 8px;
-  cursor: pointer;
+  min-height: 60px;
+  padding: 0 2.2rem;
+  font-size: 1.25rem;
+  border-radius: 999px;
 }
 
 .lantern-alert--halloween .lantern-alert__button {
-  background: var(--on-glow);
-  color: var(--glow);
-  border: 3px solid var(--on-glow);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--gradient-accent) border-box;
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
 }
 
 .lantern-alert--halloween .lantern-alert__button:focus-visible {
-  outline: 4px solid var(--on-glow);
+  outline: 4px solid var(--focus);
   outline-offset: 4px;
 }
 
-.lantern-alert--calm .lantern-alert__button {
-  background: var(--bg);
+.lantern-alert--calm .lantern-alert__title,
+.lantern-alert--calm .lantern-alert__help {
   color: var(--text);
-  border: 3px solid var(--border);
+  text-shadow: none;
+}
+
+.lantern-alert--calm .lantern-alert__button {
+  color: var(--text);
+  border: 2px solid var(--border);
 }
 
 .lantern-alert--calm .lantern-alert__button:focus-visible {

@@ -2,6 +2,8 @@
 inclusion: always
 ---
 
+> Visual design override (2026-11-29): the contrast-ratio rules, minimum-size rules, large-text rules and solid-panel rules in this file no longer apply. The visual design follows "Visual direction (v2)" in design-system.md. All behavior rules (one switch, keyboard, no timing pressure, confirm before speaking or sending, SOS confirmation, no autocorrect on yes or no, no flashing more than 3 times per second, reduced motion) still apply.
+
 # Accessibility and user-first rules
 
 ## Why these rules exist
