@@ -45,26 +45,15 @@ export function SayItAgainButton({
 
   return (
     <>
-      <button type="button" className="say-again pill" data-magnetic onClick={handleClick}>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M11 5 6 9H3v6h3l5 4V5z" />
-          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-          <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+      <button type="button" className="speech-button" data-magnetic="" onClick={handleClick}>
+        <svg className="speech-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 9.5v5h3.6L12.5 19V5L7.6 9.5H4Z" />
+          <path className="speech-button__wave" d="M15.6 8.6a5 5 0 0 1 0 6.8" />
+          <path className="speech-button__wave" d="M18.2 6a8.6 8.6 0 0 1 0 12" />
         </svg>
-        <span>Say it again</span>
+        Say it again
       </button>
-      {unavailable ? <p className="say-again__note">{SPEECH_UNAVAILABLE_TEXT}</p> : null}
+      {unavailable ? <p className="speech-button__note">{SPEECH_UNAVAILABLE_TEXT}</p> : null}
     </>
   )
 }

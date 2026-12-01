@@ -2,9 +2,9 @@
 inclusion: always
 ---
 
-> Visual design override (2026-11-29): the contrast-ratio rules, minimum-size rules, large-text rules and solid-panel rules in this file no longer apply. The visual design follows "Visual direction (v2)" in design-system.md. All behavior rules (one switch, keyboard, no timing pressure, confirm before speaking or sending, SOS confirmation, no autocorrect on yes or no, no flashing more than 3 times per second, reduced motion) still apply.
-
 # Accessibility and user-first rules
+
+> Visual design override (2026-11-29): the contrast-ratio rules, the large-text rule, the minimum-size rules for anything but the press buttons, and the solid-panel rule no longer apply. The look follows "Visual direction (v2)" in `design-system.md`. All behavior rules still apply: one switch, keyboard, no timing pressure, confirm before speaking or sending, SOS confirmation, no autocorrect on yes or no, nothing flashing more than 3 times per second, reduced motion, and Calm mode.
 
 ## Why these rules exist
 Ghost Key may be someone's only way to speak. Our users may have only one reliable movement, tire quickly, and lose abilities over time. Every press costs them effort. These rules come from our experience building assistive technology for nursing-home residents with ALS. A feature that breaks any rule below is not done.
@@ -23,8 +23,8 @@ Ghost Key may be someone's only way to speak. Our users may have only one reliab
 9. **If the AI fails or is offline, the user can still communicate** with letters, word prediction, quick phrases, and speech.
 
 ## Visual
-10. **Text contrast at least 4.5:1** against its background, and **at least 3:1** for large text, icons, and button borders (WCAG 2.2 level AA).
-11. **Large text by default.** Nothing important is small.
+10. **Readable on the scene.** Text sits on glass or on the dark sky, never on a busy part of the painting. (Replaces the old contrast-ratio rule; see the override note.)
+11. **The message is the biggest thing on screen.** (Replaces the old large-text rule; see the override note.)
 12. **Nothing flashes more than 3 times per second** (WCAG seizure-safety rule). The pumpkin glow fades in and out; it never strobes.
 13. **Respect the "reduced motion" setting.** If the user's device asks for less motion (`prefers-reduced-motion`), turn animations off or make them very gentle.
 14. **Calm mode** switches to a plain, high-contrast look with no Halloween effects.

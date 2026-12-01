@@ -18,11 +18,10 @@ describe('MessageArea', () => {
     expect(screen.getByRole('region', { name: 'Message' })).toBeTruthy()
   })
 
-  it('is a glass card, and draws the blinking caret in CSS so the text stays exactly the message', () => {
-    render(<MessageArea text="HI" />)
-    expect(screen.getByTestId('message-area').className).toContain('glass')
-    expect(screen.getByTestId('message-text').textContent).toBe('HI')
-    expect(css).toMatch(/\.message-area__text::after[\s\S]*?animation:\s*message-caret\s+1\.6s/)
+  it('sits on the scene with no panel and uses a font size of at least 32px', () => {
+    expect(rule('.message-area')).not.toMatch(/background/)
+    const size = /font-size:\s*([\d.]+)rem/.exec(rule('.message-area__text'))
+    expect(Number(size?.[1]) * 16).toBeGreaterThanOrEqual(32)
   })
 
   it('shows a short hint when empty and hides it when there is text', () => {

@@ -49,10 +49,10 @@ Rules for every task below:
     - Unit tests: black on white is 21:1; identical colors are 1:1; the ratio is symmetric; the `design-system.md` examples hold (`--text` on `--bg` in Halloween about 14.7:1, calm `--text` on `--bg` about 13.1:1); bad input is rejected without a crash
     - _Requirements: 16.9, 19.11_
 
-  - [x] 2.3 Token tests (Property 25 removed with the contrast-ratio rules)
-    - Contrast-ratio rules were removed by the Visual direction (v2) override. The token test now checks that `tokens.css` defines the v2 palette and that Calm mode defines every Halloween token.
-    - Read the real `tokens.css` for both modes
-    - **Validates: Requirement 16.9**
+  - [x] 2.3 Write property test for token contrast
+    - **Property 25: Every defined Tokens_File pair meets its required contrast ratio**
+    - Read the real `tokens.css`; list the designated text-on-background pairs (at least 4.5:1) and the large-text, icon, border, and focus-outline pairs (at least 3:1) for both modes; check every pair
+    - **Validates: Requirements 16.9, 10.8, 11.1, 13.12, 14.2, 14.3, 14.11**
 
 - [x] 3. Test support (fakes and generators)
   - [x] 3.1 Create the fakes in `src/test-support/fakes.ts` with tests in `fakes.test.ts`
@@ -396,6 +396,18 @@ Rules for every task below:
 | 13 | 11.2 | | |
 
 - Each property test uses the tag format `// Feature: main-screen, Property N: <title>` followed by `// Validates: Requirement X.Y`.
+
+## Visual direction v2 (look only)
+
+- [x] 23. Restyle the main screen to visual direction v2
+  - Night palette and Calm paper palette in `tokens.css`; DM Sans self-hosted; glass surfaces; the painted scene visible with a shade, fog, and the lantern light
+  - Top bar with brand, switch-mode segments, and the Calm mode toggle; stage grid with the chart on the right; phone layout stacks
+  - Round one-switch portal with the Hold_Icon inside; Dot, Dash, Next keys with key caps; magnetic hover and spotlight (mouse only)
+  - Classic three-column Morse chart with dot circles and dash bars, exact match outline, and pressed symbols
+  - Telegraph tape captions; restyled SOS prompt and Lantern alert
+  - Hold ring redraws every frame while held (3.1)
+  - Steering (`design-system.md`, `accessibility.md`, `morse-rules.md`) and this spec updated; visual-rule tests updated; new tests for pointer effects, tape captions, key faces, the hint, the hold redraw, fonts, and the top bar
+  - _Requirements: 3.1, 3.8, 9.8, 10.2, 10.7, 10.8, 10.10, 10.11, 11.1, 16.9, 16.12, 19.11, 20.1–20.7_
 
 ## Task Dependency Graph
 

@@ -1,20 +1,107 @@
-.say-again svg {
-  color: var(--pumpkin);
+/* "Say it again": a glass pill with a speaker mark. Colors come only from tokens.css. */
+
+.speech-button {
+  --magnet-x: 0px;
+  --magnet-y: 0px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px 0 16px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    0 14px 30px -16px var(--shadow);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  transform: translate3d(var(--magnet-x), var(--magnet-y), 0);
+  transition:
+    transform 260ms var(--ease-out),
+    border-color 200ms ease,
+    background-color 200ms ease;
 }
 
-/* "Speech is not available" floats under the button, so the top bar does not jump. */
-.say-again__note {
+.speech-button::before {
+  content: '';
   position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 5;
-  width: max-content;
-  max-width: 260px;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 1px var(--glow-soft),
+    0 0 26px 0 var(--glow-soft);
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out);
+  pointer-events: none;
+}
+
+.speech-button:hover {
+  border-color: var(--glow-soft);
+  background-color: var(--panel-hover);
+}
+
+.speech-button:hover::before {
+  opacity: 1;
+}
+
+.speech-button:active {
+  transform: translate3d(var(--magnet-x), var(--magnet-y), 0) scale(0.97);
+  transition-duration: 90ms;
+}
+
+.speech-button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.speech-button__icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: var(--glow);
+  stroke: none;
+}
+
+.speech-button__wave {
+  fill: none;
+  stroke: var(--glow);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.speech-button__note {
   margin: 0;
-  padding: 10px 16px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--bg-raised);
-  color: var(--text);
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+:root[data-theme='calm'] .speech-button {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 1px 2px var(--shadow);
+  transform: none;
+  transition: none;
+}
+
+:root[data-theme='calm'] .speech-button::before {
+  display: none;
+}
+
+:root[data-theme='calm'] .speech-button:hover {
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speech-button,
+  .speech-button::before {
+    transition: none;
+  }
 }

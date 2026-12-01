@@ -8,8 +8,8 @@ export interface ProgressRingProps {
 }
 
 const RADIUS = 45
-const STROKE_WIDTH = 6
-const TRACK_OPACITY = 0.25
+const STROKE_WIDTH = 3.5
+const TRACK_OPACITY = 0.14
 
 /**
  * Ring that fills clockwise from the top. pathLength is 1, so the dash offset

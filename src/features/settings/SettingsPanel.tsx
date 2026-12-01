@@ -1,4 +1,4 @@
-import type { CSSProperties, KeyboardEvent } from 'react'
+import type { KeyboardEvent } from 'react'
 import type { SwitchMode } from '../../core/morse'
 import './SettingsPanel.css'
 
@@ -13,16 +13,10 @@ export interface SettingsPanelProps {
   readonly dismissSaveFailed: () => void
 }
 
-const MODE_OPTIONS: ReadonlyArray<{
-  readonly mode: SwitchMode
-  /** The accessible name. */
-  readonly label: string
-  /** What the segmented control shows. */
-  readonly short: string
-}> = [
-  { mode: 'one-switch', label: '1-switch', short: '1' },
-  { mode: 'two-switch', label: '2-switch', short: '2' },
-  { mode: 'three-switch', label: '3-switch', short: '3' },
+const MODE_OPTIONS: ReadonlyArray<{ readonly mode: SwitchMode; readonly label: string }> = [
+  { mode: 'one-switch', label: '1-switch' },
+  { mode: 'two-switch', label: '2-switch' },
+  { mode: 'three-switch', label: '3-switch' },
 ]
 
 /**
@@ -45,27 +39,6 @@ function activateOnEnterOnly(activate: () => void) {
   }
 }
 
-function MoonIcon() {
-  return (
-    <svg
-      className="settings-panel__icon"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z" />
-    </svg>
-  )
-}
-
-/** Mode switch, Calm toggle and the "not remembered" message. It sits in the top bar. */
 export function SettingsPanel({
   calmMode,
   switchMode,
@@ -74,24 +47,18 @@ export function SettingsPanel({
   saveFailed,
   dismissSaveFailed,
 }: SettingsPanelProps) {
-  const activeIndex = Math.max(
-    0,
-    MODE_OPTIONS.findIndex((option) => option.mode === switchMode),
-  )
-
   return (
     <section className="settings-panel" aria-labelledby="settings-heading">
-      <h2 id="settings-heading" className="sr-only">
+      <h2 id="settings-heading" className="settings-panel__heading">
         Settings
       </h2>
-      <fieldset className="settings-panel__group segmented" data-magnetic>
-        <legend className="sr-only">Switch mode</legend>
-        <div className="segmented__options" style={{ '--seg-index': activeIndex } as CSSProperties}>
-          <span className="segmented__pill" aria-hidden="true" />
-          {MODE_OPTIONS.map(({ mode, label, short }) => (
-            <label key={mode} className="segmented__option settings-panel__option">
+
+      <fieldset className="settings-panel__group">
+        <legend className="settings-panel__legend">Switch mode</legend>
+        <span className="settings-panel__segments">
+          {MODE_OPTIONS.map(({ mode, label }) => (
+            <label key={mode} className="settings-panel__option">
               <input
-                className="segmented__input"
                 type="radio"
                 name="switch-mode"
                 value={mode}
@@ -99,37 +66,32 @@ export function SettingsPanel({
                 onChange={() => setSwitchMode(mode)}
                 {...activateOnEnterOnly(() => setSwitchMode(mode))}
               />
-              <span className="segmented__text" aria-hidden="true">
-                {short}
-              </span>
-              <span className="sr-only">{label}</span>
+              {label}
             </label>
           ))}
-        </div>
-        <span className="segmented__caption" aria-hidden="true">
-          switch
         </span>
       </fieldset>
+
       <button
         type="button"
-        className="settings-panel__button toggle pill"
-        data-magnetic
+        className="settings-panel__button settings-panel__toggle"
+        data-magnetic=""
         aria-pressed={calmMode}
         onClick={() => setCalmMode(!calmMode)}
         {...activateOnEnterOnly(() => setCalmMode(!calmMode))}
       >
-        <MoonIcon />
-        <span>Calm mode</span>
-        <span className="toggle__track" aria-hidden="true">
-          <span className="toggle__thumb" />
+        <span className="settings-panel__track" aria-hidden="true">
+          <span className="settings-panel__knob" />
         </span>
+        Calm mode
       </button>
+
       {saveFailed ? (
         <div className="settings-panel__message glass" role="alert">
           <p className="settings-panel__message-text">{SAVE_FAILED_TEXT}</p>
           <button
             type="button"
-            className="settings-panel__button pill"
+            className="settings-panel__button"
             onClick={dismissSaveFailed}
             {...activateOnEnterOnly(dismissSaveFailed)}
           >

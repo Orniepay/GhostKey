@@ -1,10 +1,10 @@
 /// <reference types="vite/client" />
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-import { createInitialInputState, type SwitchId, type SwitchMode } from '../../core/morse'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createInitialInputState, type InputState, type SwitchId, type SwitchMode } from '../../core/morse'
 import type { PointerHandlers } from '../../hooks/use-switch-controller'
 import { createFakeClock, createFakeMatchMedia } from '../../test-support/fakes'
-import { InputArea } from './InputArea'
+import { InputArea, ONE_SWITCH_HINT } from './InputArea'
 
 function setup(mode: SwitchMode, calmMode = false) {
   const down = vi.fn()
@@ -74,5 +74,68 @@ describe('InputArea', () => {
   it('draws the hold icon in Calm mode without errors', () => {
     setup('one-switch', true)
     expect(screen.getByTestId('hold-icon')).toBeTruthy()
+  })
+
+  it('shows the tap and hold hint only in one-switch mode', () => {
+    setup('one-switch')
+    expect(screen.getByText(ONE_SWITCH_HINT)).toBeTruthy()
+  })
+
+  it('shows no tap and hold hint with two or three switches', () => {
+    setup('three-switch')
+    expect(screen.queryByText(ONE_SWITCH_HINT)).toBeNull()
+  })
+})
+
+describe('InputArea hold redraw', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  function heldState(startMs: number): InputState {
+    return { ...createInitialInputState('one-switch'), heldSwitches: new Map<SwitchId, number>([['main', startMs]]) }
+  }
+
+  function renderHeld(inputState: InputState, clock: { now: () => number }) {
+    const noop = () => undefined
+    const handlers = { onPointerDown: noop, onPointerUp: noop, onPointerCancel: noop, onLostPointerCapture: noop }
+    const props = {
+      mode: 'one-switch' as const,
+      calmMode: false,
+      reducedMotion: false,
+      finishedResults: [],
+      pressButtonHandlers: () => handlers,
+      clock,
+      matchMedia: createFakeMatchMedia(false).matchMedia,
+    }
+    const view = render(<InputArea {...props} inputState={inputState} />)
+    return { ...view, rerenderWith: (next: InputState) => view.rerender(<InputArea {...props} inputState={next} />) }
+  }
+
+  it('redraws the ring on each animation frame while the one-switch key is held', () => {
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
+    const clock = createFakeClock(1000)
+    renderHeld(heldState(1000), clock)
+    const progress = () => Number(screen.getByTestId('hold-icon').getAttribute('data-progress'))
+    const before = progress()
+    clock.advance(200)
+    act(() => {
+      for (const callback of frames.splice(0)) callback(0)
+    })
+    expect(progress()).toBeGreaterThan(before)
+    expect(frames.length).toBeGreaterThan(0)
+  })
+
+  it('stops asking for frames after the key is released', () => {
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
+    const clock = createFakeClock(1000)
+    const { rerenderWith } = renderHeld(heldState(1000), clock)
+    rerenderWith(createInitialInputState('one-switch'))
+    act(() => {
+      for (const callback of frames.splice(0)) callback(0)
+    })
+    expect(frames).toHaveLength(0)
   })
 })

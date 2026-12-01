@@ -79,6 +79,14 @@ describe('TelegraphTape', () => {
     expect(screen.queryByText(EMPTY_TAPE_HINT)).toBeNull()
   })
 
+  it('shows the decoded letter above each finished group, but not for pending or invalid groups', () => {
+    const { container } = renderTape([A, SPACE, BAD, B], '.-')
+    const captions = [...container.querySelectorAll('.telegraph-tape__caption')]
+    expect(captions.map((c) => c.textContent)).toEqual(['A', 'Space', 'B'])
+    for (const caption of captions) expect(caption.getAttribute('aria-hidden')).toBe('true')
+    expect(screen.getByTestId('tape-pending').querySelector('.telegraph-tape__caption')).toBeNull()
+  })
+
   it('marks an invalid group with a text label and a distinct shape class', () => {
     renderTape([A, BAD])
     const groups = screen.getAllByTestId('tape-group')

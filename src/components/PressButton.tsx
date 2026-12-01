@@ -20,12 +20,12 @@ const PRESS_BUTTON_NAMES: Readonly<Record<SwitchId, string>> = {
   next: 'Next switch, or L key',
 }
 
-/** What the pill shows: a short verb and the keyboard key it answers to. */
-const VISIBLE_LABELS: Readonly<Record<SwitchId, { readonly verb: string; readonly key: string }>> = {
-  main: { verb: 'Hold', key: 'Space' },
-  dot: { verb: 'Dot', key: 'J' },
-  dash: { verb: 'Dash', key: 'K' },
-  next: { verb: 'Next', key: 'L' },
+/** What the button shows. The accessible name above is what screen readers read. */
+const VISIBLE_LABELS: Readonly<Record<SwitchId, { readonly word: string; readonly key: string }>> = {
+  main: { word: '', key: 'Space' },
+  dot: { word: 'Dot', key: 'J' },
+  dash: { word: 'Dash', key: 'K' },
+  next: { word: 'Next', key: 'L' },
 }
 
 /** The window-level switch controller owns Space, so the button must not click on it. */
@@ -34,13 +34,14 @@ function blockSpace(event: KeyboardEvent<HTMLButtonElement>): void {
 }
 
 export function PressButton({ switchId, handlers, held = false, onActivate }: PressButtonProps) {
+  const label = VISIBLE_LABELS[switchId]
   return (
     <button
       type="button"
       className="press-button"
-      data-magnetic
       data-switch={switchId}
       data-held={held}
+      data-magnetic=""
       aria-label={PRESS_BUTTON_NAMES[switchId]}
       onPointerDown={handlers.onPointerDown}
       onPointerUp={handlers.onPointerUp}
@@ -50,11 +51,9 @@ export function PressButton({ switchId, handlers, held = false, onActivate }: Pr
       onKeyUp={blockSpace}
       onClick={onActivate}
     >
-      <span className="press-button__verb" aria-hidden="true">
-        {VISIBLE_LABELS[switchId].verb}
-      </span>
-      <span className="key-chip press-button__key" aria-hidden="true">
-        {VISIBLE_LABELS[switchId].key}
+      <span className="press-button__face" aria-hidden="true">
+        {label.word !== '' ? <span className="press-button__word">{label.word}</span> : null}
+        <span className="press-button__key key-cap">{label.key}</span>
       </span>
     </button>
   )

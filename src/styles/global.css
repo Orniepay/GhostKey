@@ -1,58 +1,141 @@
 /* Shared base styles. Colors come only from tokens.css. */
+
+/* DM Sans, self-hosted so the app works offline. Variable: weight 100-1000, optical size 9-40. */
+@font-face {
+  font-family: 'DM Sans';
+  src: url('../assets/fonts/dm-sans-latin.woff') format('woff');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  color-scheme: dark;
+  --font: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --radius-pill: 999px;
+  --radius-card: 24px;
+  --radius-bar: 20px;
+  --radius-chip: 10px;
+  --blur: 18px;
 }
 
-:root[data-theme="calm"] {
-  color-scheme: light;
-}
-
+/* Only the root paints the base color, so the fixed scene layer behind the app stays visible. */
 html {
   background: var(--bg);
   color: var(--text);
+  color-scheme: dark;
 }
 
-/*
- * The page itself paints nothing, so the fixed scene layer behind the app is never covered.
- * (A solid body background used to hide the painted scene.)
- */
+:root[data-theme='calm'] {
+  color-scheme: light;
+}
+
 body {
-  margin: 0;
   min-height: 100vh;
-  font-family: var(--font-body);
+  font-family: var(--font);
   font-size: 1rem;
+  font-optical-sizing: auto;
   line-height: 1.5;
   background: transparent;
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
 button,
 input,
 label {
   font: inherit;
+  color: inherit;
 }
 
 button {
+  min-width: 24px;
+  min-height: 24px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
+::selection {
+  background: var(--glow-soft);
+  color: var(--text);
 }
 
+/* Focus: a candle ring with a soft halo. */
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
-.sr-only {
+/*
+ * Glass surface. The ::before layer is a soft light that follows the pointer
+ * (PointerEffects writes --spot-x and --spot-y on the hovered surface).
+ */
+.glass {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    0 24px 60px -24px var(--shadow);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+}
+
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, -40%),
+    var(--glow-faint),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+
+.glass[data-spot='on']::before {
+  opacity: 1;
+}
+
+:root[data-theme='calm'] .glass {
+  box-shadow: 0 1px 2px var(--shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-theme='calm'] .glass::before {
+  display: none;
+}
+
+/* Key cap, for the keyboard keys that act as switches. */
+.key-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9em;
+  height: 1.9em;
+  padding: 0 0.55em;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  background: var(--inset);
+  border: 1px solid var(--border-strong);
+  box-shadow:
+    inset 0 -2px 0 var(--border),
+    0 1px 0 var(--highlight);
+}
+
+/* Hidden on screen, still read by screen readers. */
+.visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -64,33 +147,11 @@ h3 {
   border: 0;
 }
 
-/* Staggered fade-and-rise on load. Set --reveal-i on each element to order them. */
-@keyframes reveal-rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-[data-reveal] {
-  animation: reveal-rise 700ms var(--ease-out) both;
-  animation-delay: calc(var(--reveal-i, 0) * 110ms);
-}
-
-:root[data-theme="calm"] [data-reveal] {
-  animation: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
-    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

@@ -6,103 +6,126 @@ fileMatchPattern: ["**/*.tsx", "**/*.css"]
 # Design system: Ghost Key
 
 ## Visual direction (v2)
-This section overrides every older rule below that conflicts with it.
-- Inspiration: Cuberto's Wickret site (playful smooth motion, floating illustrated objects, bold headline typography, pill buttons, a custom cursor that grows over buttons, magnetic buttons), Linear (dark interface, fine 1px borders, soft glows, a spotlight glow that follows the pointer across cards, keyboard-key chips), and Stripe (rich animated gradients). Halloween mood, premium and modern, never a plain web form.
-- Palette (all in tokens.css): near-black midnight base, translucent dark glass surfaces, pumpkin amber and ghost lilac as the two accents, amber-to-lilac gradients for the title, borders and active states, soft white text with muted lilac-gray secondary text.
-- Type: Space Grotesk for display text and Inter for interface text, from Google Fonts. Large, confident headings. No horror fonts.
-- Surfaces: floating glass cards with background blur, a 1px faint light border, a soft highlight on the top edge, 20 to 28px rounded corners, soft shadows, and a pointer-following spotlight glow.
-- Controls: pill buttons with a gradient hairline border, glow and a slight lift on hover, a slight press-in on click, and a magnetic pull toward the pointer on big buttons. Segmented control for switch mode, a toggle switch for Calm mode, small inline SVG icons.
-- Custom cursor (pointer devices only): a small glowing dot with a trailing ring that grows over buttons.
-- Motion: staggered fade-and-rise on load, smooth 200 to 400ms transitions, slow ambient loops (fog, twinkling stars, floating). Nothing strobes faster than 3 times a second. Reduced motion turns ambient and cursor motion off.
-- Morse chart: a compact reference card laid out like the classic international Morse chart, in three columns (A to M, N to Z, numbers then punctuation). Each row is a bold character followed by its code drawn as dots (small filled circles) and dashes (rounded bars). Matching rows glow; the rest dim. Special codes as four chips underneath. Pumpkins and ghosts live in the hold stage and the tape, not in the chart.
-- The hold icon is the hero of the screen (about 220px).
-- Calm mode: the same layout as a warm paper theme with no blur, glow, cursor or ambient motion.
+- **Idea:** lantern light over the pumpkin field. The painted night scene fills the screen. The app floats over it on dark glass. Light marks what matters: the message, the pumpkin while you press, the chart rows that still match, and a soft lantern that follows the mouse. Nothing else glows.
+- **Inspiration:** Linear (dark, precise glass and hairlines), Cuberto (big type, magnetic buttons, pointer effects), Stripe (depth and polish), all in a Halloween theme.
+- The old rules about contrast ratios, minimum text sizes, and solid panels no longer apply (see the note at the top of `accessibility.md`). Behavior rules still apply.
 
 ## Two modes
-- **Halloween mode (default):** Person 3's painted Halloween night scene with subtle coded animation, pumpkin and ghost icons, and glow effects.
-- **Calm mode:** a warm, paper-like light theme with no scene, no glow, and no animation. Pumpkins and ghosts become simple dot and dash marks.
+- **Halloween mode (default):** Person 3's painted scene, glass surfaces, glows, the lantern light, slow fog, pumpkin and ghost icons.
+- **Calm mode:** warm paper. No scene, no glass blur, no glow, no lantern, no motion. Pumpkins and ghosts become plain dot and dash marks.
 - Switching modes must work with one switch (accessibility rule 1).
 
 ## Colors
-All colors are CSS variables (custom properties) in `src/styles/tokens.css`. Never write a color directly inside a component. These are starting values with contrast already checked; Person 3 may change them, but every change must be re-checked against the contrast rules in `accessibility.md`.
+All colors are CSS variables in `src/styles/tokens.css`. Never write a color anywhere else. The Halloween palette comes from the painting: the teal night sky, the plum tree, and the candle light inside the jack-o'-lanterns.
 
 ### Halloween mode
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | #1E1830 | Page background behind the scene |
-| `--panel` | #2A2340 | Solid panels behind all text and controls |
-| `--text` | #F3EDE4 | Main text (14.7:1 on `--bg`) |
-| `--text-muted` | #C9BFD6 | Secondary text (9.7:1 on `--bg`) |
-| `--pumpkin` | #C2610A | Pumpkin icon and large headings only. Never small text (4.1:1). |
-| `--ghost` | #FEFEFE | Ghost icon |
-| `--glow` | #FFB547 | Lit pumpkin face, ghost glow, SOS lantern (9.7:1 on `--bg`) |
-
-Person 3's icon colors: pumpkin #C2610A, #892402, #A23B04; mouth #BA5A33; outline #1A1400; stem #576855. Ghost cloth #FEFEFE (or #FFFFFF, to be confirmed), shadow #C7CDCE, streaks #DEE1E2, outline #202020.
+| `--bg` | #06141A | Night: page color under the scene |
+| `--panel` | rgba(9, 27, 33, 0.56) | Glass surfaces |
+| `--panel-strong` | rgba(7, 20, 25, 0.86) | Dialogs (SOS prompt) |
+| `--inset` | rgba(2, 9, 12, 0.42) | Sunken wells: key caps, tracks, chips |
+| `--text` | #F1F6F3 | Bone white text |
+| `--text-muted` | #A6BCB9 | Secondary text |
+| `--glow` | #FFB45C | Candle: lit pumpkin, hold ring, dots, matches |
+| `--glow-deep` | #FF7A2F | The hot end of candle gradients |
+| `--spirit` | #CDB2EC | Plum light: dashes and the ghost glow |
+| `--lantern` | rgba(255, 190, 110, 0.24) | The light that follows the mouse |
+| `--border` | rgba(255, 255, 255, 0.10) | Hairline around glass |
+| `--focus` | #FFC983 | Focus ring |
+| `--sos` | #FF5E57 | SOS prompt and alarm |
 
 ### Calm mode
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | #F4EFE6 | Background |
-| `--panel` | #F4EFE6 | Panels |
-| `--text` | #2B2433 | Text and dot/dash marks (13.1:1) |
-| `--accent` | #1F5F5B | Focus outline and selected item (6.4:1) |
+| `--bg` | #F4EFE6 | Paper |
+| `--panel` | #FBF8F2 | Cards |
+| `--text` | #2B2433 | Ink: text and marks |
+| `--accent` | #1F5F5B | Hold ring, selected items, focus |
+
+Every color token the app uses must be defined in `tokens.css` (checked by `tokens.test.ts`, Property 25). Keep `tokens.css` flat (no `@media` blocks).
+
+## Type
+- One family: **DM Sans**, self-hosted from `src/assets/fonts/dm-sans-latin.woff` (variable weight and optical size; SIL Open Font License in `OFL.txt`). No font is loaded from the internet, so the app works offline.
+- Message: 60 px (48 px on short laptop screens, 40 px on phones), weight 600, optical size 40. It is the hero of the screen and sits right on the night sky, with no panel.
+- Chart letters: 17 px bold. Labels and buttons: 14 to 16 px, weight 600. Key caps: 13 px.
+- Sentence case everywhere. No all-caps labels.
+
+## Surfaces and shapes
+- **Glass:** the `.glass` class in `global.css`: `--panel` fill, 1 px `--border` hairline, a light top edge, a soft drop shadow, and `backdrop-filter: blur(18px)`. Used by the top bar, the telegraph tape, and the chart.
+- A glass surface under the mouse gets a soft candle spotlight that follows the pointer.
+- Radii by size: pills 999 px, top bar 20 px, cards 24 px, chips 10 to 12 px, the one-switch portal is a circle.
+- Calm mode: solid paper cards, hairline borders, a 1 px shadow, no blur.
+
+## Layout
+- **Top bar (glass):** the ghost mark and "Ghost Key" on the left, the settings on the right: "Switch mode" as a segmented control (1-switch, 2-switch, 3-switch) and the Calm mode toggle.
+- **Stage (left):** the message, "Say it again", the telegraph tape, then the press portal with a short hint under it ("Tap for a dot. Hold for a dash." in 1-switch mode).
+- **Chart (right):** a glass panel, about 400 to 440 px wide.
+- Below 1080 px wide, everything stacks in one column. Short laptop screens (up to 820 px tall) get a smaller portal and message so the whole screen fits.
+
+## Press buttons
+- **1-switch:** one round glass portal (300 px; 256 px on short screens; 248 px on phones). The hold icon sits inside it with the "Space" key cap below the pumpkin. The portal breathes slowly while it waits, glows on hover, and presses in slightly while held.
+- **2 and 3 switches:** rounded keys labeled "Dot", "Dash", "Next" with their key caps (J, K, L). The hold icon floats above them in its own glass halo.
+- Every press button is at least 96 by 96 px.
+
+## Pointer effects (mouse only)
+- **Lantern:** a warm light follows the mouse and lifts the painting around it.
+- **Spotlight:** glass under the mouse shows a soft candle light at the pointer.
+- **Magnetic:** buttons marked `data-magnetic` lean up to 8 px toward the mouse.
+- All three come from `src/hooks/use-pointer-effects.ts`. They only change the look. They ignore touch and pen, never touch input or message state, and are off in Calm mode and with reduced motion. The normal mouse cursor always stays visible.
 
 ## Icons
-- Pumpkin = dot, ghost = dash. Every icon in the Morse chart shows a small dot or dash mark underneath.
+- Pumpkin = dot, ghost = dash, in the hold icon and the telegraph tape.
 - Person 3's files are in `src/assets/icons/`:
   - `pumpkin-body.png`: the pumpkin with its carved face painted on (the unlit look).
-  - `pumpkin-face-lit.svg`: only the lit eyes and mouth (yellow), on the same canvas size as the pumpkin PNG.
+  - `pumpkin-face-lit.svg`: only the lit eyes and mouth, on the same canvas as the pumpkin PNG.
   - `ghost-body.png`: the ghost with no face.
-  - `ghost-face.svg`: the ghost's dark eyes and mouth, on the same canvas size as the ghost PNG.
-  - `calm-dot.svg` and `calm-dash.svg`: a plain circle and a rounded bar for calm mode.
-  - `pumpkin-halo-wings-top.svg`: the angel halo and wings as one piece, drawn at its start position above the pumpkin's head. Code slides it down over the pumpkin while the switch is held. `pumpkin-halo-wings-middle.svg` and `pumpkin-halo-wings-bottom.svg` (planned) show the same piece at the middle and bottom positions, for a later animation upgrade.
-- Each icon is a React component that draws one SVG with two layers at the same width and height, so they line up exactly:
-  - **Body:** the PNG, placed with an `<image>` element. Never auto-trace or convert the PNG to vector shapes; that loses detail.
-  - **Face:** the face SVG file, placed with a second `<image>` element on top.
-- Pumpkin lighting is done in code: **off** = only the painted face shows (the lit face layer is fully transparent); **lit** = the lit face layer fades in to full opacity and a soft `--glow` glow appears around the pumpkin (CSS `drop-shadow`). It fades in and out and never flashes. The pumpkin is lit while the switch is pressed.
-- The ghost's face always shows. When the ghost is active (a press has become a dash), it gets the same soft `--glow` glow.
-- If the two layers do not line up, fix it with one offset value in code. Never edit Person 3's files.
-- Never show a PNG larger than its real size allows (a 256 × 256 PNG is shown at most 128 pixels wide), so it stays sharp on high-resolution screens.
-- If an icon's face can't be read at chart size, the chart uses the simple dot and dash marks instead.
-- Dot and dash marks use the shapes from `calm-dot.svg` and `calm-dash.svg`, but are always colored with CSS tokens (for example as a CSS mask filled with `var(--text)`), never with the files' fixed black. Calm mode uses only these marks.
-- Art that is still missing uses placeholder shapes marked `PLACEHOLDER(design):`.
-- The ghost always keeps its dark outline so it stays visible on any background.
+  - `ghost-face.svg`: the ghost's eyes and mouth, on the same canvas as the ghost PNG.
+  - `calm-dot.svg` and `calm-dash.svg`: a plain circle and a rounded bar for Calm mode.
+  - `pumpkin-halo-wings-top.svg`: the angel halo and wings as one piece, at its start position above the pumpkin's head. Code slides it down over the pumpkin while the switch is held.
+- Each icon is one SVG with two layers at the same size: the body PNG (`<image>`) and the face SVG (`<image>`) on top. Never trace or convert the PNG.
+- The hold icon draws the 256 px PNGs at 192 px (three quarters of the file size), so they are never stretched past the file.
+- If the layers do not line up, fix it with one offset value in code. Never edit Person 3's files.
+- The ghost always keeps its dark outline.
 
 ## Hold halo
-- While the switch is held in 1-switch mode, a ring (the halo) around the pumpkin fills clockwise from 0 to 100 percent, using the hold progress from `src/core/morse/` (never its own timer math).
-- The ring is drawn in `--glow` in Halloween mode and `--accent` in calm mode, on a faint track so the empty part is visible.
-- At exactly 100 percent (the dash limit), the pumpkin fades into the ghost, to show that releasing now gives a dash. Releasing before 100 percent gives a dot.
-- In calm mode, the dot mark changes to the dash mark at 100 percent instead.
-- Screen readers are not told every change in the ring; they hear the result ("dot" or "dash") when the press ends.
-- With reduced motion, the ring still fills (it is information, not decoration), but the pumpkin-to-ghost change and the glow happen instantly, without fading.
+- While the switch is held in 1-switch mode, a thin ring fills clockwise from 0 to 100 percent, using the hold progress from `src/core/morse/` (never its own timer math). `InputArea` redraws on every animation frame while the switch is held, so the ring moves during the press, not after it.
+- The ring is `--glow` with a soft static glow in Halloween mode and `--accent` in Calm mode, on a faint track.
+- At 100 percent (the dash limit), the pumpkin fades into the glowing ghost. Releasing now gives a dash; releasing earlier gives a dot.
+- In Calm mode the dot mark changes to the dash mark at 100 percent.
+- With reduced motion, the ring still fills (it is information), but the pumpkin-to-ghost change and the glows switch without fading.
 
 ## Telegraph tape
-- A strip near the top of the screen shows the dots and dashes entered so far, drawn as small pumpkins and ghosts, with a thin divider between letters.
-- In calm mode it shows plain `·` and `−` marks.
-- Screen readers read the decoded letters, not every pumpkin and ghost.
-- The tape sits on a solid `--panel` area, like all other content.
+- A glass strip shows the presses so far: small pumpkins and ghosts, a thin hairline between letters, and the decoded letter (or action name) in candle color above each finished letter.
+- An invalid pattern gets a dashed red outline and the label "Unknown".
+- Calm mode shows plain `·` and `−` marks.
+- Screen readers hear the decoded letters, not every pumpkin and ghost.
+
+## Morse chart
+- Laid out like the classic international Morse chart: three columns of 13 rows (A to M, N to Z, then 1 to 0 and . , ?), then the four special codes (Space, Confirm, Undo, SOS) as chips below.
+- Dots are small candle circles (like the pumpkin). Dashes are plum rounded bars (like the ghost), one dot to three dot-lengths long. No pumpkin or ghost pictures in the chart.
+- Punctuation names sit in a small box, so a period never looks like a dot mark.
+- While a letter is in progress, matching rows keep full color on a faint candle wash, the marks already pressed glow, and every other row dims to 20 percent. The row you would get if you stopped now gets a candle outline.
+- Calm mode: ink marks on paper, teal for the pressed marks and the exact match.
 
 ## Backgrounds (scenes)
-- The MVP Halloween scene uses Person 3's painted `src/assets/scenes/halloween-background.png` as the base layer. It fills the whole screen behind everything (`object-fit: cover`) and is decorative (empty `alt` text).
-- Subtle animated layers (fog, a few bats, twinkling stars) can sit on top as React components with SVG and CSS in `src/components/scenes/`. Each layer is separate, so it can be removed or swapped later.
-- Never copy outside images, characters, or logos. All scene art is Person 3's or coded by us.
-- Calm mode shows no background image, only `--bg`.
-- Text and controls always sit on solid `--panel` areas, never directly on scene art.
+- Halloween mode shows Person 3's painted `src/assets/scenes/halloween-background.png` behind everything (`object-fit: cover`, decorative, empty `alt`).
+- Over it: a shade (lighter at the top, darker at the bottom, with a soft vignette), one slow fog band, and the lantern light. These live in `.app__ambient` in `App.tsx`.
+- Only the root element paints `--bg`, so nothing covers the scene.
+- Never copy outside images, characters, or logos.
+- Calm mode shows no scene, only `--bg`.
 
 ## Animation
-- Only subtle motion: drifting fog, slow bats, twinkling stars, glowing that fades in and out.
+- One page-load moment: the top bar, message, tape, and chart rise into place once.
+- Quiet motion only: the fog drifts (about 42 s), the portal breathes (4.8 s), the pumpkin floats a few pixels (5.6 s), the caret blinks about once a second.
+- Hover and press motion: 200 to 400 ms, eased. Press-in is 90 ms.
 - Nothing flashes more than 3 times per second.
-- Animate only `transform` and `opacity` (they are smooth and light on slower computers).
-- If the device asks for reduced motion (`prefers-reduced-motion`), all scene animation stops and glows switch on and off without fading.
+- The hold animation (`HoldIcon.css`, `PressButton.css`) animates only `transform` and `opacity`. Glows change through the opacity of a separate layer, never an animated `filter`.
+- Reduced motion turns off all of it. Calm mode turns off all of it.
 
 ## Placeholders for custom art
-- Until Person 3's art is ready, use simple placeholder shapes.
-- Mark every placeholder with the comment `PLACEHOLDER(design):` followed by what should go there, e.g. `// PLACEHOLDER(design): replace with Person 3's pumpkin SVG (off and lit states)`.
-- To find every spot that still needs custom art, search the code for `PLACEHOLDER(design)`.
-
-## Sizes
-- Every clickable item is at least 24 × 24 pixels (WCAG 2.2 AA); the main press button is much larger.
-- Text is large by default.
+- Until Person 3's art is ready, use simple placeholder shapes marked `PLACEHOLDER(design):` with what should go there.
+- Search the code for `PLACEHOLDER(design)` to find every spot that still needs art.
 
 ## After the MVP
 - More scenes (graveyard, haunted house at sunset, pumpkin patch)

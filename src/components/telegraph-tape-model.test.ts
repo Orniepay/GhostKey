@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { DecodeResult } from '../core/morse';
 import { decodeResultList, pendingPattern } from '../test-support/main-screen-arbitraries';
-import { accessibleTapeText, buildTapeModel } from './telegraph-tape-model';
+import { accessibleTapeText, buildTapeModel, tapeCaption } from './telegraph-tape-model';
 
 const A: DecodeResult = { kind: 'character', character: 'A' };
 const B: DecodeResult = { kind: 'character', character: 'B' };
@@ -150,6 +150,36 @@ describe('accessibleTapeText properties', () => {
         });
       }),
       { numRuns: 200 },
+    );
+  });
+});
+
+describe('tapeCaption', () => {
+  it('shows the character itself for letters, digits, and punctuation', () => {
+    expect(tapeCaption(A)).toBe('A');
+    expect(tapeCaption({ kind: 'character', character: '7' })).toBe('7');
+    expect(tapeCaption({ kind: 'character', character: '?' })).toBe('?');
+  });
+
+  it('names actions and leaves invalid patterns without a caption', () => {
+    expect(tapeCaption(SPACE)).toBe('Space');
+    expect(tapeCaption({ kind: 'action', action: 'confirm' })).toBe('Confirm');
+    expect(tapeCaption({ kind: 'action', action: 'sos' })).toBe('SOS');
+    expect(tapeCaption(BAD)).toBe('');
+  });
+
+  // Validates: Requirement 9.8
+  it('never shows a dot or dash glyph for any result', () => {
+    fc.assert(
+      fc.property(decodeResultList, (results) => {
+        for (const result of results) {
+          const caption = tapeCaption(result);
+          if (result.kind === 'invalid') expect(caption).toBe('');
+          else expect(caption.length).toBeGreaterThan(0);
+          if (result.kind === 'action') expect(caption).not.toMatch(/^[.-]+$/);
+        }
+      }),
+      { numRuns: 100 },
     );
   });
 });

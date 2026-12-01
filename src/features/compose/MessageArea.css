@@ -1,69 +1,116 @@
-.message-area {
-  grid-area: message;
-  min-height: 150px;
-  padding: clamp(20px, 3vw, 34px) clamp(22px, 3vw, 38px);
-  display: flex;
-  align-items: center;
-}
+/* The message: the hero of the screen, set large over the night sky. Colors come only from tokens.css. */
 
-.message-area__text,
-.message-area__hint {
-  margin: 0;
-  width: 100%;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4.2vw, 3.2rem);
-  font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.015em;
+.message-area {
+  padding: 18px 4px 0;
+  min-height: 96px;
+  animation: message-area-rise 800ms var(--ease-out) 60ms both;
 }
 
 .message-area__text {
+  margin: 0;
+  font-size: 3.75rem;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: 0.015em;
+  font-variation-settings: 'opsz' 40;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-word;
+  text-wrap: balance;
+  color: var(--text);
+  text-shadow:
+    0 2px 30px var(--shadow),
+    0 0 60px var(--glow-faint);
 }
 
-.message-area__hint {
-  color: var(--text-muted);
-}
-
-/* Slowly blinking amber caret. One blink takes 1.6 s, far below 3 flashes a second. */
+/* A candle caret after the last letter shows where the next letter goes. */
 .message-area__text::after,
 .message-area__hint::before {
   content: '';
   display: inline-block;
-  width: 0.09em;
-  height: 0.95em;
-  margin-left: 0.06em;
-  vertical-align: -0.12em;
-  border-radius: 2px;
-  background: var(--pumpkin);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--pumpkin) 65%, transparent);
-  animation: message-caret 1.6s ease-in-out infinite;
+  width: 0.07em;
+  height: 0.8em;
+  margin: 0 0.1em;
+  vertical-align: -0.04em;
+  border-radius: 3px;
+  background: var(--glow);
+  box-shadow: 0 0 14px var(--glow-soft);
+  animation: message-area-caret 1.2s steps(1, end) infinite;
+}
+
+.message-area__hint {
+  margin: 0;
+  font-size: 3.75rem;
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  font-variation-settings: 'opsz' 40;
+  color: var(--text-muted);
+  opacity: 0.55;
 }
 
 .message-area__hint::before {
-  margin: 0 0.18em 0 0;
+  margin-left: 0;
+  margin-right: 0.14em;
 }
 
-@keyframes message-caret {
+@keyframes message-area-caret {
   0%,
-  100% {
+  55% {
     opacity: 1;
   }
-  50% {
-    opacity: 0.1;
+  56%,
+  100% {
+    opacity: 0;
   }
 }
 
-:root[data-theme="calm"] .message-area__text::after,
-:root[data-theme="calm"] .message-area__hint::before {
+@keyframes message-area-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 1080px) and (max-height: 820px) {
+  .message-area {
+    padding-top: 8px;
+    min-height: 0;
+  }
+
+  .message-area__text,
+  .message-area__hint {
+    font-size: 3rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .message-area__text,
+  .message-area__hint {
+    font-size: 2.5rem;
+  }
+}
+
+:root[data-theme='calm'] .message-area {
   animation: none;
+}
+
+:root[data-theme='calm'] .message-area__text {
+  text-shadow: none;
+}
+
+:root[data-theme='calm'] .message-area__text::after,
+:root[data-theme='calm'] .message-area__hint::before {
   box-shadow: none;
-  background: var(--text);
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .message-area,
   .message-area__text::after,
   .message-area__hint::before {
     animation: none;

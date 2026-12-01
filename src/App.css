@@ -1,81 +1,239 @@
 /* Ghost Key main screen layout. Colors come only from tokens.css. */
+
 .app {
   position: relative;
-  z-index: 1;
+  isolation: isolate;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  max-width: 1520px;
-  margin: 0 auto;
-  padding: 18px clamp(14px, 3vw, 44px) 48px;
+  gap: 28px;
+  padding: 16px 24px 32px;
 }
 
-/* Floating glass top bar */
-.topbar {
-  position: sticky;
-  top: 14px;
-  z-index: 40;
+@media (max-width: 560px) {
+  .app {
+    gap: 22px;
+    padding: 12px 14px 28px;
+  }
+}
+
+/* ---------- Scene: the painting, a shade, slow fog, and the lantern light ---------- */
+
+.app__scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  z-index: -2;
+  pointer-events: none;
+  user-select: none;
+}
+
+.app__ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.app__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--shade-top) 0%, transparent 38%, var(--shade-bottom) 100%),
+    radial-gradient(130% 95% at 42% 38%, transparent 55%, var(--vignette) 100%);
+}
+
+.app__fog {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -12%;
+  height: 46%;
+  background:
+    radial-gradient(42% 55% at 28% 72%, var(--fog), transparent 72%),
+    radial-gradient(36% 48% at 72% 82%, var(--fog), transparent 72%),
+    radial-gradient(30% 40% at 52% 96%, var(--fog), transparent 70%);
+  animation: app-fog-drift 42s ease-in-out infinite alternate;
+}
+
+@keyframes app-fog-drift {
+  from {
+    transform: translate3d(-5%, 0, 0);
+  }
+  to {
+    transform: translate3d(5%, -2%, 0);
+  }
+}
+
+/* The lantern: warm light that follows the mouse and lifts the painting around it. */
+.app__lantern {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 820px;
+  height: 820px;
+  margin: -410px 0 0 -410px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--lantern) 0%, transparent 62%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translate3d(var(--lantern-x, 50vw), var(--lantern-y, 70vh), 0);
+  transition:
+    transform 320ms var(--ease-out),
+    opacity 700ms ease;
+  will-change: transform;
+}
+
+.app__lantern[data-on='true'] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app__fog,
+  .app__lantern {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---------- Top bar ---------- */
+
+/* Top bar: the brand on the left, the settings on the right. Settings come first in tab order after the brand. */
+.app__header {
+  z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 14px 24px;
-  padding: 10px 12px 10px 22px;
-  border-radius: 30px;
+  gap: 10px 20px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: var(--radius-bar);
+  animation: app-rise 700ms var(--ease-out) both;
 }
 
-.topbar__controls {
+.app__brand {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 12px;
 }
 
-.topbar__speech {
+.app__brand-mark {
   position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--highlight);
 }
 
-/* Two columns on a wide screen: message, tape and hold stage on the left, chart on the right. */
+.app__brand-mark img {
+  position: absolute;
+  inset: 3px;
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 0 8px var(--spirit-soft));
+}
+
+.app__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variation-settings: 'opsz' 24;
+}
+
+/* ---------- Main stage: message, speech, input on the left, chart on the right ---------- */
+
 .app__main {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  grid-template-areas:
-    'message chart'
-    'tape chart'
-    'stage chart';
-  grid-template-rows: auto auto 1fr;
-  column-gap: clamp(18px, 2.4vw, 36px);
-  row-gap: 22px;
-  align-items: start;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-@media (max-width: 1020px) {
+.app__speech {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  animation: app-rise 700ms var(--ease-out) 120ms both;
+}
+
+.app__speech-note {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+@media (min-width: 1080px) {
   .app__main {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'message'
-      'tape'
-      'stage'
-      'chart';
-    grid-template-rows: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 31vw, 440px);
+    /* message, speech, tape, portal, hint, then free space that shows the painting */
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
+    column-gap: clamp(28px, 4vw, 64px);
+    row-gap: 20px;
+    align-items: start;
   }
 
-  .topbar {
+  .app__main > .message-area {
+    grid-column: 1;
+    grid-row: 1;
     position: relative;
-    top: 0;
-    border-radius: 26px;
-    padding-left: 18px;
+    z-index: 1;
   }
 
-  .topbar__controls {
-    justify-content: flex-start;
+  .app__main > .app__speech {
+    grid-column: 1;
+    grid-row: 2;
+    position: relative;
+    z-index: 1;
   }
 }
 
-/* Calm mode: the same layout on paper, with no sticky floating. */
-:root[data-theme="calm"] .topbar {
-  position: relative;
-  top: 0;
+@media (min-width: 1080px) and (max-height: 820px) {
+  .app {
+    gap: 18px;
+  }
+
+  .app__main {
+    row-gap: 14px;
+  }
+}
+
+/* One page-load moment: the chrome and stage rise into place once. */
+@keyframes app-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Calm mode: paper, no scene, no glass, no motion ---------- */
+
+.app[data-calm='true'] .app__header,
+.app[data-calm='true'] .app__speech {
+  animation: none;
+}
+
+.app[data-calm='true'] .app__brand-mark img {
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app__header,
+  .app__speech {
+    animation: none;
+  }
 }

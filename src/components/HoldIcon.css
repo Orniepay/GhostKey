@@ -1,37 +1,54 @@
-/* Colors come only from tokens.css. Only opacity and transform are transitioned. */
+/* Colors come only from tokens.css. Only opacity and transform are transitioned or animated. */
 
-/* The hero of the screen: the art is about 220 px wide inside a 260 px stage with the ring around it. */
 .hold-icon {
   position: relative;
   display: inline-block;
-  width: var(--hold-stage-size, 260px);
-  height: var(--hold-stage-size, 260px);
-  max-width: 100%;
+  width: calc(var(--hold-icon-size, 192px) + 32px);
+  height: calc(var(--hold-icon-size, 192px) + 32px);
   color: var(--text);
 }
 
-/* A static glow on the ring. The filter never changes; only the arc length does. */
 .hold-icon__ring {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--glow) 70%, transparent));
+  /* A static glow on the ring. It is never animated. */
+  filter: drop-shadow(0 0 6px var(--glow-soft));
+}
+
+/* No sliver of the fill at the 12 o'clock point while nothing is held. */
+.hold-icon__ring svg[data-fraction='0'] [data-testid='progress-ring-fill'] {
+  visibility: hidden;
 }
 
 .hold-icon__art {
   position: absolute;
-  inset: 20px;
+  inset: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
+  /* The pumpkin floats a little while it waits. Transform only. */
+  animation: hold-icon-float 5.6s ease-in-out infinite;
 }
 
-/* The svg keeps its 128 px size attributes. CSS scales it up to fill the art area. */
+.hold-icon[data-held='true'] .hold-icon__art {
+  animation-play-state: paused;
+}
+
+@keyframes hold-icon-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
 .hold-icon__art svg {
   display: block;
-  width: 100%;
-  height: 100%;
   overflow: visible;
+  filter: drop-shadow(0 14px 18px var(--shadow));
 }
 
 .hold-icon__layer {
@@ -44,7 +61,11 @@
 
 /* A static drop-shadow on a separate layer. Only its opacity changes. */
 .hold-icon__glow {
-  filter: drop-shadow(0 0 12px var(--glow));
+  filter: drop-shadow(0 0 14px var(--glow)) drop-shadow(0 0 30px var(--glow-soft));
+}
+
+.hold-icon__ghost .hold-icon__glow {
+  filter: drop-shadow(0 0 14px var(--spirit)) drop-shadow(0 0 34px var(--spirit-soft));
 }
 
 .hold-icon__angel {
@@ -61,8 +82,8 @@
 }
 
 .hold-icon__placeholder {
-  fill: var(--panel);
-  stroke: var(--border);
+  fill: var(--panel-strong);
+  stroke: var(--border-strong);
   stroke-width: 6;
 }
 
@@ -71,17 +92,19 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 2px 4px;
-  font-size: 1rem;
+  padding: 2px 8px;
+  font-size: 0.8125rem;
+  text-align: center;
   color: var(--text);
-  background: var(--panel);
+  background: var(--panel-strong);
+  border-radius: var(--radius-chip);
 }
 
 /* Calm marks: the SVG shape is a mask, filled with a token color. */
 .hold-icon__mark {
   display: block;
-  width: 140px;
-  height: 140px;
+  width: 96px;
+  height: 96px;
   background: var(--text);
   mask-image: var(--mark-url);
   mask-repeat: no-repeat;
@@ -95,7 +118,7 @@
 
 .hold-icon__mark--placeholder {
   background: var(--panel);
-  border: 3px solid var(--border);
+  border: 3px solid var(--border-strong);
   mask-image: none;
   -webkit-mask-image: none;
 }
@@ -118,16 +141,29 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
   color: var(--text);
-  background: var(--panel);
-  border: 2px solid var(--border);
+  background: var(--panel-strong);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+}
+
+/* Calm mode: nothing floats, nothing glows. */
+:root[data-theme='calm'] .hold-icon__art {
+  animation: none;
+}
+
+:root[data-theme='calm'] .hold-icon__ring {
+  filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hold-icon .hold-icon__layer,
   .hold-icon .hold-icon__lit,
-  .hold-icon .hold-icon__angel {
+  .hold-icon .hold-icon__angel,
+  .hold-icon .hold-icon__art {
     transition: none;
+    animation: none;
   }
 }

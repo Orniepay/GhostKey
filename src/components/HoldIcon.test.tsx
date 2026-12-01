@@ -49,10 +49,11 @@ describe('HoldIcon layers', () => {
     }
   })
 
-  it('draws each PNG at no more than half its pixel width', () => {
+  it('draws each PNG at three quarters of its pixel width, never larger than the file', () => {
     render(<HoldIcon {...idle} />)
     const canvas = screen.getByTestId('hold-icon-canvas')
-    expect(Number(canvas.getAttribute('width'))).toBeLessThanOrEqual(256 / 2)
+    expect(Number(canvas.getAttribute('width'))).toBe((256 * 3) / 4)
+    expect(Number(canvas.getAttribute('height'))).toBe((256 * 3) / 4)
   })
 
   it('shows the lit face at opacity 1 while held and 0 otherwise', () => {

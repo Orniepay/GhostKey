@@ -1,135 +1,142 @@
-/*
- * The input area is transparent to the page grid (see App.css), so its three parts
- * land in the left and right columns: tape and hold stage on the left, chart on the right.
- */
+/* Input: tape, the hold portal, and the chart. Colors come only from tokens.css. */
+
 .input-area {
-  display: contents;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'tape'
+    'icon'
+    'buttons'
+    'chart';
+  gap: 20px;
+  color: var(--text);
 }
 
-.input-area__tape {
+/* One switch: the button is the portal, and the hold icon sits inside it. */
+.input-area:has(.press-button[data-switch='main']) {
+  grid-template-areas:
+    'tape'
+    'portal'
+    'hint'
+    'chart';
+}
+
+.input-area .telegraph-tape {
   grid-area: tape;
-  min-width: 0;
 }
 
-.input-area__stage {
-  grid-area: stage;
-  min-width: 0;
-}
-
-.input-area__chart {
-  grid-area: chart;
-  min-width: 0;
-  position: sticky;
-  top: 104px;
-  align-self: start;
-}
-
-@media (max-width: 1020px) {
-  .input-area__chart {
-    position: static;
-  }
-}
-
-/* The hold stage: no card, the pumpkin floats over the scene. */
-.hold-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 22px;
-  padding: 8px 0 12px;
-}
-
-.hold-stage__orb {
-  position: relative;
+.input-area__icon {
+  grid-area: icon;
   display: flex;
   justify-content: center;
-  width: 100%;
-}
-
-/* Soft amber glow on the ground under the pumpkin. */
-.hold-stage__glow {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -18px;
-  width: min(420px, 90%);
-  height: 120px;
-  margin: 0 auto;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in srgb, var(--pumpkin) 55%, transparent) 0%,
-    color-mix(in srgb, var(--pumpkin-deep) 22%, transparent) 40%,
-    transparent 70%
-  );
-  filter: blur(20px);
-  opacity: 0.55;
-  transform: scale(1);
-  transition:
-    opacity 400ms ease,
-    transform 400ms var(--ease-out);
-  animation: hold-stage-breathe 6s ease-in-out infinite;
-}
-
-.hold-stage[data-held='true'] .hold-stage__glow {
-  opacity: 0.95;
-  transform: scale(1.12);
-}
-
-@keyframes hold-stage-breathe {
-  0%,
-  100% {
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
-
-/* Gentle float. Only transform moves. */
-.hold-stage__float {
-  display: flex;
-  justify-content: center;
-  animation: hold-stage-float 7s ease-in-out infinite;
-}
-
-@keyframes hold-stage-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+  align-self: center;
+  justify-self: center;
+  pointer-events: none;
 }
 
 .input-area__buttons {
+  grid-area: buttons;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 16px;
-  width: 100%;
 }
 
-.hold-stage__hint {
+.input-area:has(.press-button[data-switch='main']) .input-area__icon,
+.input-area:has(.press-button[data-switch='main']) .input-area__buttons {
+  grid-area: portal;
+}
+
+/* Two and three switches: the hold icon gets its own glass halo above the keys. */
+.input-area:not(:has(.press-button[data-switch='main'])) .input-area__icon {
+  width: 264px;
+  height: 264px;
+  align-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 36%, var(--panel-hover), transparent 64%),
+    var(--panel);
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    0 30px 70px -30px var(--shadow);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+}
+
+:root[data-theme='calm'] .input-area__icon {
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.input-area:has(.press-button[data-switch='main']) .input-area__icon {
+  z-index: 1;
+  /* Sits a little above center so the key cap shows below the pumpkin. */
+  transform: translateY(-14px);
+}
+
+.input-area__hint {
+  grid-area: hint;
   margin: 0;
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  letter-spacing: 0.01em;
   text-align: center;
+  font-size: 0.875rem;
+  color: var(--text-muted);
 }
 
-:root[data-theme="calm"] .hold-stage__glow {
-  display: none;
+.input-area .morse-chart {
+  grid-area: chart;
 }
 
-:root[data-theme="calm"] .hold-stage__float {
-  animation: none;
+/* Small portals: the hold icon shrinks with them. */
+@media (max-width: 560px), (min-width: 1080px) and (max-height: 820px) {
+  .input-area:has(.press-button[data-switch='main']) .input-area__icon {
+    transform: translateY(-10px) scale(0.84);
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hold-stage__glow,
-  .hold-stage__float {
-    animation: none;
+/* Wide screens: the input shares the stage grid. The chart takes the right column. */
+@media (min-width: 1080px) {
+  .input-area,
+  .input-area:has(.press-button[data-switch='main']) {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    grid-template-areas: none;
+    pointer-events: none;
+  }
+
+  .input-area > * {
+    pointer-events: auto;
+  }
+
+  .input-area .telegraph-tape {
+    grid-area: 3 / 1;
+  }
+
+  .input-area .input-area__icon {
+    grid-area: 4 / 1;
+    align-self: center;
+    pointer-events: none;
+  }
+
+  .input-area .input-area__buttons {
+    grid-area: 5 / 1;
+  }
+
+  .input-area:has(.press-button[data-switch='main']) .input-area__icon,
+  .input-area:has(.press-button[data-switch='main']) .input-area__buttons {
+    grid-area: 4 / 1;
+    align-self: center;
+  }
+
+  .input-area .input-area__hint {
+    grid-area: 5 / 1;
+  }
+
+  .input-area .morse-chart {
+    grid-area: 1 / 2 / -1 / 3;
+    align-self: start;
   }
 }

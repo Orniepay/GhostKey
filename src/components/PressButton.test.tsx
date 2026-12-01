@@ -24,6 +24,19 @@ describe('PressButton', () => {
     expect(screen.getByRole('button', { name })).toBeTruthy()
   })
 
+  it.each<[SwitchId, string]>([
+    ['main', 'Space'],
+    ['dot', 'DotJ'],
+    ['dash', 'DashK'],
+    ['next', 'NextL'],
+  ])('shows its key on the face for %s, hidden from screen readers', (switchId, face) => {
+    render(<PressButton switchId={switchId} handlers={makeHandlers()} />)
+    const button = screen.getByRole('button')
+    expect(button.textContent).toBe(face)
+    expect(button.querySelector('.press-button__face')?.getAttribute('aria-hidden')).toBe('true')
+    expect(button.querySelector('.key-cap')).not.toBeNull()
+  })
+
   it('uses the press-button class that sets the 96 px minimum size', () => {
     render(<PressButton switchId="main" handlers={makeHandlers()} />)
     expect(screen.getByRole('button').className).toContain('press-button')

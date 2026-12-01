@@ -1,114 +1,207 @@
 /*
- * The big press pill. Only transform and opacity are transitioned here.
- * The glow is a blurred layer behind the button whose opacity fades in.
+ * Press buttons. Colors come only from tokens.css.
+ * Only transform and opacity are transitioned or animated (hold-animation-css.test.ts).
+ * Glows are box-shadows on ::before and ::after layers; only their opacity changes.
  */
+
 .press-button {
-  --lift: 0px;
-  --press: 1;
+  --magnet-x: 0px;
+  --magnet-y: 0px;
+  --press-scale: 1;
   position: relative;
+  isolation: isolate;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.9rem;
-  min-width: 270px;
-  min-height: 76px;
-  padding: 0 1.6rem 0 2.2rem;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  gap: 10px;
+  min-width: 132px;
+  min-height: 104px;
+  padding: 16px 22px;
   color: var(--text);
-  background: transparent;
-  border: 0;
-  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    0 18px 40px -18px var(--shadow);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
-  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px)) translateY(var(--lift)) scale(var(--press));
-  transition: transform 220ms var(--ease-out);
+  -webkit-user-select: none;
+  transform: translate3d(var(--magnet-x), var(--magnet-y), 0) scale(var(--press-scale));
+  transition: transform 260ms var(--ease-out);
 }
 
-/* Glow behind the button. */
+/* Candle glow around the button. */
 .press-button::before {
   content: '';
   position: absolute;
-  inset: -4px;
-  z-index: -2;
+  inset: -1px;
+  z-index: -1;
   border-radius: inherit;
-  background: var(--gradient-accent);
-  filter: blur(22px);
+  box-shadow:
+    0 0 0 1px var(--glow-soft),
+    0 0 32px 2px var(--glow-soft),
+    0 0 90px 10px var(--glow-faint);
   opacity: 0;
-  transition: opacity 300ms ease;
+  transition: opacity 320ms var(--ease-out);
+  pointer-events: none;
 }
 
-/* The pill itself: dark inside, gradient hairline around. */
+/* Warm floor light inside the button. */
 .press-button::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  border: 1.5px solid transparent;
   border-radius: inherit;
-  background:
-    linear-gradient(var(--bg-raised), var(--bg-raised)) padding-box,
-    var(--gradient-accent) border-box;
-}
-
-.press-button:hover {
-  --lift: -2px;
+  background: radial-gradient(70% 55% at 50% 100%, var(--glow-faint), transparent 70%);
+  opacity: 0.5;
+  transition: opacity 320ms var(--ease-out);
+  pointer-events: none;
 }
 
 .press-button:hover::before {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 
-.press-button:active {
-  --press: 0.97;
+.press-button:hover::after {
+  opacity: 0.9;
 }
 
 .press-button[data-held='true'] {
-  --press: 0.97;
+  --press-scale: 0.96;
+  transition: transform 90ms var(--ease-out);
 }
 
-.press-button[data-held='true']::before {
-  opacity: 0.8;
+.press-button[data-held='true']::before,
+.press-button[data-held='true']::after {
+  opacity: 1;
+  transition: opacity 90ms var(--ease-out);
 }
 
-.press-button__key {
-  color: var(--text);
+.press-button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 6px;
 }
 
-:root[data-theme="calm"] .press-button {
-  --lift: 0px;
-  --mag-x: 0px;
-  --mag-y: 0px;
-  transition: none;
-  color: var(--text);
+.press-button__face {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
-:root[data-theme="calm"] .press-button::before {
-  display: none;
+.press-button__word {
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  font-variation-settings: 'opsz' 28;
 }
 
-:root[data-theme="calm"] .press-button::after {
+.press-button[data-held='true'] .press-button__key {
+  color: var(--on-glow);
+  background: var(--glow);
+  border-color: var(--glow);
+}
+
+/* ---------- One switch: the round portal that holds the pumpkin ---------- */
+
+.press-button[data-switch='main'] {
+  width: 300px;
+  height: 300px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  justify-content: flex-end;
+  padding-bottom: 30px;
+  border-radius: 50%;
   background:
-    linear-gradient(var(--bg-raised), var(--bg-raised)) padding-box,
-    linear-gradient(var(--text), var(--text)) border-box;
+    radial-gradient(circle at 50% 36%, var(--panel-hover), transparent 62%),
+    var(--panel);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    inset 0 -24px 60px -30px var(--glow-faint),
+    0 40px 80px -30px var(--shadow);
 }
 
-:root[data-theme="calm"] .press-button[data-held='true']::after {
-  background:
-    linear-gradient(var(--accent), var(--accent)) padding-box,
-    linear-gradient(var(--accent), var(--accent)) border-box;
+/* The portal breathes slowly while it waits, so it reads as the thing to press. */
+.press-button[data-switch='main']::before {
+  animation: press-button-breathe 4.8s ease-in-out infinite;
 }
 
-:root[data-theme="calm"] .press-button[data-held='true'] {
-  color: var(--on-accent);
+.press-button[data-switch='main']:hover::before,
+.press-button[data-switch='main'][data-held='true']::before {
+  animation: none;
 }
 
-@media (max-width: 520px) {
+.press-button[data-switch='main'] .press-button__key {
+  min-width: 4.6em;
+}
+
+@keyframes press-button-breathe {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.38;
+  }
+}
+
+/* Short laptop screens: a smaller portal so the whole stage fits without scrolling. */
+@media (min-width: 1080px) and (max-height: 820px) {
+  .press-button[data-switch='main'] {
+    width: 256px;
+    height: 256px;
+    padding-bottom: 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .press-button[data-switch='main'] {
+    width: 248px;
+    height: 248px;
+    padding-bottom: 22px;
+  }
+
   .press-button {
-    min-width: 0;
-    width: 100%;
+    min-width: 104px;
+    min-height: 96px;
+  }
+}
+
+/* ---------- Calm mode: paper key, no glass, no glow, no motion ---------- */
+
+:root[data-theme='calm'] .press-button {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 1px 2px var(--shadow);
+  transform: none;
+  transition: none;
+}
+
+:root[data-theme='calm'] .press-button::before,
+:root[data-theme='calm'] .press-button::after {
+  display: none;
+  animation: none;
+  transition: none;
+}
+
+:root[data-theme='calm'] .press-button[data-held='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-button,
+  .press-button[data-held='true'],
+  .press-button::before,
+  .press-button::after {
+    transition: none;
+    animation: none;
   }
 }

@@ -1,59 +1,91 @@
 import { useEffect } from 'react'
-import { magneticOffset, relativePosition } from './pointer-math'
 
-export interface PointerEffectsOptions {
-  /** Pointer-following glow on every `.glass` card. */
-  readonly spotlight: boolean
-  /** Pull toward the pointer (up to 8 px) on every `[data-magnetic]` element. */
-  readonly magnetic: boolean
-}
+/** How far a magnetic control follows the pointer, as a share of the pointer's distance from its center. */
+export const MAGNET_STRENGTH = 0.18
+/** A magnetic control never moves more than this many CSS pixels. */
+export const MAGNET_LIMIT_PX = 8
 
-const MAGNETIC_VARS = ['--mag-x', '--mag-y'] as const
-
-function resetMagnetic(): void {
-  for (const element of document.querySelectorAll<HTMLElement>('[data-magnetic]')) {
-    for (const name of MAGNETIC_VARS) element.style.removeProperty(name)
-  }
+/** Clamps a magnetic offset so a control never drifts far from its place. */
+export function magnetOffset(pointerDelta: number): number {
+  const offset = pointerDelta * MAGNET_STRENGTH
+  return Math.max(-MAGNET_LIMIT_PX, Math.min(MAGNET_LIMIT_PX, Math.round(offset * 10) / 10))
 }
 
 /**
- * Pointer effects that only change CSS custom properties:
- * `--mx` and `--my` on glass cards, `--mag-x` and `--mag-y` on magnetic elements.
- * Touch pointers are ignored. Nothing here changes any behavior of the app.
+ * Pointer effects that only change the look of the page:
+ * - the lantern light (.app__lantern) follows the mouse,
+ * - a glass surface (.glass) under the mouse gets a soft spotlight,
+ * - a control marked data-magnetic leans toward the mouse.
+ *
+ * Mouse only: touch and pen presses never move anything. Nothing here reads or changes
+ * input, message, or settings state. Styles are written straight to the elements, so
+ * there are no re-renders and no animation frame loop.
  */
-export function usePointerEffects({ spotlight, magnetic }: PointerEffectsOptions): void {
+export function usePointerEffects(enabled: boolean): void {
   useEffect(() => {
-    if (!spotlight && !magnetic) return undefined
+    if (!enabled || typeof window === 'undefined') return undefined
 
-    const onMove = (event: PointerEvent): void => {
-      if (event.pointerType === 'touch') return
-      const pointer = { x: event.clientX, y: event.clientY }
-      if (spotlight) {
-        for (const card of document.querySelectorAll<HTMLElement>('.glass')) {
-          const position = relativePosition(pointer, card.getBoundingClientRect())
-          card.style.setProperty('--mx', `${position.x}px`)
-          card.style.setProperty('--my', `${position.y}px`)
-        }
+    let spot: HTMLElement | null = null
+    let magnet: HTMLElement | null = null
+
+    function releaseSpot(): void {
+      if (spot === null) return
+      spot.removeAttribute('data-spot')
+      spot = null
+    }
+
+    function releaseMagnet(): void {
+      if (magnet === null) return
+      magnet.style.removeProperty('--magnet-x')
+      magnet.style.removeProperty('--magnet-y')
+      magnet = null
+    }
+
+    function onPointerMove(event: PointerEvent): void {
+      if (event.pointerType !== 'mouse') return
+      const lantern = document.querySelector<HTMLElement>('.app__lantern')
+      if (lantern !== null) {
+        lantern.style.setProperty('--lantern-x', `${event.clientX}px`)
+        lantern.style.setProperty('--lantern-y', `${event.clientY}px`)
+        lantern.setAttribute('data-on', 'true')
       }
-      if (magnetic) {
-        for (const element of document.querySelectorAll<HTMLElement>('[data-magnetic]')) {
-          const offset = magneticOffset(pointer, element.getBoundingClientRect())
-          element.style.setProperty('--mag-x', `${offset.x.toFixed(2)}px`)
-          element.style.setProperty('--mag-y', `${offset.y.toFixed(2)}px`)
-        }
+
+      const target = event.target instanceof Element ? event.target : null
+
+      const nextSpot = target?.closest<HTMLElement>('.glass') ?? null
+      if (nextSpot !== spot) {
+        releaseSpot()
+        spot = nextSpot
+        spot?.setAttribute('data-spot', 'on')
+      }
+      if (spot !== null) {
+        const box = spot.getBoundingClientRect()
+        spot.style.setProperty('--spot-x', `${Math.round(event.clientX - box.left)}px`)
+        spot.style.setProperty('--spot-y', `${Math.round(event.clientY - box.top)}px`)
+      }
+
+      const nextMagnet = target?.closest<HTMLElement>('[data-magnetic]') ?? null
+      if (nextMagnet !== magnet) releaseMagnet()
+      magnet = nextMagnet
+      if (magnet !== null) {
+        const box = magnet.getBoundingClientRect()
+        magnet.style.setProperty('--magnet-x', `${magnetOffset(event.clientX - (box.left + box.width / 2))}px`)
+        magnet.style.setProperty('--magnet-y', `${magnetOffset(event.clientY - (box.top + box.height / 2))}px`)
       }
     }
 
-    const onLeave = (): void => {
-      if (magnetic) resetMagnetic()
+    function onPointerLeave(): void {
+      document.querySelector<HTMLElement>('.app__lantern')?.removeAttribute('data-on')
+      releaseSpot()
+      releaseMagnet()
     }
 
-    window.addEventListener('pointermove', onMove, { passive: true })
-    document.documentElement.addEventListener('pointerleave', onLeave)
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onPointerLeave)
     return () => {
-      window.removeEventListener('pointermove', onMove)
-      document.documentElement.removeEventListener('pointerleave', onLeave)
-      resetMagnetic()
+      window.removeEventListener('pointermove', onPointerMove)
+      document.documentElement.removeEventListener('pointerleave', onPointerLeave)
+      onPointerLeave()
     }
-  }, [spotlight, magnetic])
+  }, [enabled])
 }

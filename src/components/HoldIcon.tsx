@@ -29,8 +29,8 @@ const ANGEL_PIECE_PATH = new URL('../assets/icons/pumpkin-halo-wings-top.svg', i
 
 /** Natural pixel size of the PNG files (the ghost PNG is 1 px taller; it is drawn on the same canvas). */
 const PNG_NATURAL_PX = 256
-/** Rendered icon width. Half of the PNG width at most, so it stays sharp on high-resolution screens. */
-const ICON_RENDER_PX = PNG_NATURAL_PX / 2
+/** Rendered icon width: three quarters of the PNG width, the hero size inside the portal. */
+const ICON_RENDER_PX = (PNG_NATURAL_PX * 3) / 4
 /** Every layer is drawn on this shared square canvas. */
 const CANVAS_PX = PNG_NATURAL_PX
 /** The one offset used to line the face layers up with the body layers. */

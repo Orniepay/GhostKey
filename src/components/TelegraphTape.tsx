@@ -6,7 +6,7 @@ import ghostFace from '../assets/icons/ghost-face.svg'
 import pumpkinBody from '../assets/icons/pumpkin-body.png'
 import { useReducedMotion } from '../hooks/use-reduced-motion'
 import type { MatchMediaFn } from '../services/match-media-service'
-import { accessibleTapeText, buildTapeModel } from './telegraph-tape-model'
+import { accessibleTapeText, buildTapeModel, tapeCaption } from './telegraph-tape-model'
 import type { TapeSymbol } from './telegraph-tape-model'
 import './TelegraphTape.css'
 
@@ -95,6 +95,7 @@ export function TelegraphTape({
   const items: ReactNode[] = []
   model.finished.forEach((group, index) => {
     if (index > 0) items.push(<Divider key={`d-${index}`} />)
+    const caption = tapeCaption(finishedResults[index])
     items.push(
       <span
         key={`g-${index}`}
@@ -106,6 +107,11 @@ export function TelegraphTape({
         data-testid="tape-group"
         data-invalid={group.invalid ? 'true' : undefined}
       >
+        {caption !== '' ? (
+          <span className="telegraph-tape__caption" aria-hidden="true">
+            {caption}
+          </span>
+        ) : null}
         {group.symbols.map((symbol, i) => (
           <TapeMark key={i} symbol={symbol} calm={calm} />
         ))}

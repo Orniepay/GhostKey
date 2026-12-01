@@ -114,7 +114,7 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 5. WHILE the Switch_Mode is `two-switch` or `three-switch` and the `dot` switch is held, THE Hold_Icon SHALL show the lit pumpkin and SHALL draw no Progress_Ring.
 6. WHILE the Switch_Mode is `two-switch` or `three-switch` and the `dash` switch is held, THE Hold_Icon SHALL show the ghost with the Ghost_Glow.
 7. THE Hold_Icon SHALL draw each icon as one SVG with a body layer (`<image>` of the PNG) and a face layer (`<image>` of the face SVG) of the same width and height.
-8. THE Hold_Icon SHALL draw each PNG at a rendered width of at most 50% of the pixel width of that PNG file.
+8. THE Hold_Icon SHALL draw each PNG at a rendered width of exactly 75% of the pixel width of that PNG file (192 CSS pixels for the 256-pixel files), so no PNG is stretched past its file size.
 9. IF the pumpkin and face layers are offset from each other by more than 1 pixel in the rendered icon, THEN THE Hold_Icon SHALL correct them with one offset constant and SHALL leave the files in `src/assets/icons/` unchanged.
 10. WHEN a switch press or release occurs while Reduced_Motion is on, THE Hold_Icon SHALL change the Lit_Face opacity between 0 and 1.0 within one animation frame and SHALL use no fade.
 11. IF the body layer or the face layer fails to load, THEN THE Hold_Icon SHALL keep the other layer displayed, SHALL keep accepting and registering switch presses, and SHALL show the placeholder shape required by criterion 12 of Requirement 7 in place of the failed layer, together with a text label naming the missing icon.
@@ -214,12 +214,12 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 
 1. THE Telegraph_Tape SHALL show the finished patterns of the entered letters, oldest on the left and newest on the right, with exactly one divider between each two adjacent letters, and no divider before the first letter or after the last finished letter.
 2. WHILE the core `pendingPattern` is not empty, THE Telegraph_Tape SHALL show the pending pattern after the last divider, one symbol for each character in the pattern, in the order the characters were entered. IF at least one finished pattern exists, THEN a divider SHALL separate the last finished pattern from the pending pattern.
-3. WHILE Halloween_Mode is on, THE Telegraph_Tape SHALL draw each `.` as a small pumpkin and each `-` as a small ghost.
+3. WHILE Halloween_Mode is on, THE Telegraph_Tape SHALL draw each `.` as a small pumpkin and each `-` as a small ghost, with each symbol at least 24 CSS pixels wide and 24 CSS pixels high.
 4. WHILE Calm_Mode is on, THE Telegraph_Tape SHALL draw each `.` as `·` and each `-` as `−`.
 5. WHEN a pattern finishes and its decode result is `invalid`, THE Telegraph_Tape SHALL mark that pattern as invalid with a visible text label and a distinct shape, and SHALL NOT use color alone. The invalid pattern SHALL stay on the tape until the user removes it with undo.
 6. THE Telegraph_Tape SHALL keep every finished pattern in view or scrollable, and SHALL NOT remove a pattern because of time or because the tape is full. WHERE the tape content is wider than the tape, THE Telegraph_Tape SHALL be scrollable with a keyboard alone.
 7. WHEN a new symbol or pattern is added, THE Telegraph_Tape SHALL scroll so that the newest symbol is fully visible within 100 ms. WHILE the user's device asks for reduced motion, THE Telegraph_Tape SHALL jump to the newest symbol without animated scrolling.
-8. THE Telegraph_Tape SHALL be drawn as a glowing glass strip in Halloween_Mode (translucent surface, 1 px hairline border, soft glow) and as a plain paper strip in Calm_Mode.
+8. THE Telegraph_Tape SHALL sit on a glass surface (the `.glass` class), and SHALL show the decoded letter, digit, punctuation mark, or action name above each finished pattern that is not `invalid`, hidden from screen readers.
 9. THE Telegraph_Tape SHALL give screen readers the decoded letters, and SHALL hide the individual pumpkin and ghost symbols from screen readers. IF a finished pattern is `invalid`, THEN THE Telegraph_Tape SHALL give screen readers a text statement that an unknown pattern was entered in place of a letter.
 10. WHEN the tape has no finished patterns and `pendingPattern` is empty, THE Telegraph_Tape SHALL show an empty strip with a visible text hint that the tape is waiting for the first press, and SHALL give screen readers the same hint.
 11. WHEN undo removes a pattern or a symbol, THE Telegraph_Tape SHALL update within 100 ms to show exactly the remaining patterns and pending symbols, with no leftover divider.
@@ -231,16 +231,16 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 #### Acceptance Criteria
 
 1. THE Morse_Chart SHALL show all 43 entries of `matchingCharacters('')`, which are the 39 supported characters and the special codes for space, confirm, undo, and SOS.
-2. THE Morse_Chart SHALL show each entry with its character or action name and its pattern drawn with dot and dash marks: a dot is a small filled circle and a dash is a rounded bar. THE Morse_Chart SHALL NOT use pumpkins or ghosts; those belong to the Hold_Icon and the Telegraph_Tape.
+2. THE Morse_Chart SHALL show each entry with its character or action name and its pattern drawn as marks: each dot as a small circle and each dash as a rounded bar, like the classic international Morse chart.
 3. THE Morse_Chart SHALL label each action entry with a text name, using exactly "Space", "Confirm", "Undo", or "SOS".
-4. THE Morse_Chart SHALL be on the Main_Screen at all times, with all 43 entries on the page without opening a menu or pressing any switch. WHERE the screen is short or narrow, the page MAY scroll to reach the Morse_Chart.
+4. THE Morse_Chart SHALL be visible on the Main_Screen at all times, with all 43 entries visible without page scrolling, opening a menu, or pressing any switch on screens of at least 1280 by 720 CSS pixels. WHERE the screen is smaller than 1280 by 720 CSS pixels, THE Morse_Chart MAY scroll inside its own panel.
 5. WHEN the core `pendingPattern` changes, THE Morse_Chart SHALL, within 100 ms, highlight exactly the entries returned by `matchingCharacters` for that pending pattern, and SHALL fade all other entries.
 6. WHILE the core `pendingPattern` is empty, THE Morse_Chart SHALL highlight all 43 entries.
-7. THE Morse_Chart SHALL mark every highlighted entry with a visible cue that does not depend on color or opacity (for example, a thin outline ring), so that a highlighted entry and a faded entry differ when the chart is viewed in grayscale.
-8. WHILE the core `pendingPattern` is not empty, THE Morse_Chart SHALL give the highlighted entries a soft amber glow and SHALL dim the other entries to about 30% opacity. THE Morse_Chart SHALL show the SOS special code in the SOS red.
+7. WHILE the core `pendingPattern` is not empty, THE Morse_Chart SHALL show every highlighted entry on a faint candle background and SHALL dim every other entry to an opacity of at most 0.3.
+8. WHILE the core `pendingPattern` is not empty, THE Morse_Chart SHALL mark the entry whose pattern equals the `pendingPattern` exactly with a candle outline, and SHALL mark, in every highlighted entry, the symbols already entered (the first N symbols, where N is the length of the `pendingPattern`).
 9. THE Morse_Chart SHALL expose each entry to screen readers as a list item whose accessible text contains the entry name followed by its code in words, with "dot" for each dot and "dash" for each dash, separated by spaces (for example, "A, dot dash").
-10. WHILE Calm_Mode is on, THE Morse_Chart SHALL draw only the plain dot and dash marks, with no pumpkin or ghost icons and no Halloween effects.
-11. THE Morse_Chart SHALL lay out the 39 characters in three columns like the classic international Morse chart (A to M, then N to Z, then 1 to 0 followed by `.`, `,`, and `?`), aligned so that each code starts at the same place in its column, and SHALL show the four special codes as chips under the columns.
+10. THE Morse_Chart SHALL draw only the plain dot and dash marks in both modes, with no pumpkin or ghost pictures. WHILE Calm_Mode is on, the marks SHALL use ink colors and no glow.
+11. THE Morse_Chart SHALL lay out the 39 characters in three columns of 13 rows, in table order (A to M, N to Z, then 1 to 0 and the period, comma, and question mark), and SHALL show the 4 special codes as a separate group below them.
 12. WHEN a symbol is added to the core `pendingPattern`, THE Morse_Chart SHALL highlight a subset of the entries that were highlighted before the symbol was added (the highlighted set never grows as symbols are added).
 13. IF `matchingCharacters` returns no entries for the core `pendingPattern`, THEN THE Morse_Chart SHALL keep all 43 entries visible, SHALL highlight none of them, and SHALL NOT change or clear the `pendingPattern`.
 14. WHILE the device's `prefers-reduced-motion` setting is on, THE Morse_Chart SHALL change entries between highlighted and faded with no animation, and SHALL NOT flash any entry more than 3 times per second at any setting.
@@ -251,7 +251,7 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 
 #### Acceptance Criteria
 
-1. THE Message_Area SHALL show the `text` of the core `EditingState` in large display text on a glass card, with a slowly blinking caret that is drawn by CSS and is not part of the text.
+1. THE Message_Area SHALL show the `text` of the core `EditingState` in text with a font size of at least 32 CSS pixels, set directly on the scene with no panel behind it.
 2. WHEN a letter decodes to a character, THE Message_Area SHALL append that character to the end of the message through `applyDecodeResult` within 100 ms of the decode.
 3. WHEN the space code decodes, THE Message_Area SHALL add one space to the end of the message through `applyDecodeResult` within 100 ms of the decode.
 4. WHEN the undo code decodes once, THE Message_Area SHALL remove the last character, and WHEN the undo code decodes twice in a row with no other decode result between the two, THE Message_Area SHALL remove the last word, as `applyDecodeResult` defines.
@@ -287,7 +287,7 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 
 #### Acceptance Criteria
 
-1. WHEN the SOS code decodes, THE Main_Screen SHALL open the SOS_Prompt with the text "Send SOS alert?" shown as a large title.
+1. WHEN the SOS code decodes, THE Main_Screen SHALL open the SOS_Prompt with the text "Send SOS alert?" shown at a font size of at least 32 CSS pixels.
 2. WHILE the SOS_Prompt is open, WHEN a counted press ends that adds a dot to the pending pattern, THE Main_Screen SHALL confirm the SOS_Prompt and show the Lantern_Alert.
 3. WHILE the SOS_Prompt is open, WHEN a counted dash press ends, THE Main_Screen SHALL add the dash to the pending pattern and SHALL keep the SOS_Prompt open.
 4. WHILE the SOS_Prompt is open, WHEN the undo code decodes, THE Main_Screen SHALL close the SOS_Prompt, show no Lantern_Alert, and add nothing to the message.
@@ -298,7 +298,7 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 9. THE SOS_Prompt SHALL use the role `alertdialog` with an accessible name of "Send SOS alert?", and WHEN the SOS_Prompt opens, THE Live_Region SHALL announce that the prompt is open and how to confirm or cancel.
 10. WHILE the SOS_Prompt is open, THE SOS_Prompt SHALL show a text line that reads "Short press: send. Undo code: cancel."
 11. WHEN the SOS_Prompt is confirmed or cancelled, THE Switch_Controller SHALL clear the pending pattern and held switches with a `mode-change` event for the current Switch_Mode.
-12. THE SOS_Prompt SHALL stay on screen in both Halloween_Mode and Calm_Mode.
+12. THE SOS_Prompt SHALL stay on screen in both Halloween_Mode and Calm_Mode, centered over a dimmed page, with a visible focus outline on its buttons.
 
 ### Requirement 14: Lantern alert
 
@@ -307,9 +307,9 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 #### Acceptance Criteria
 
 1. WHEN the SOS_Prompt is confirmed, THE Main_Screen SHALL show the Lantern_Alert over the full screen within 100 milliseconds, covering 100% of the viewport width and height.
-2. WHILE Halloween_Mode is on, THE Lantern_Alert SHALL show a full-screen amber bloom made from `--pumpkin` that breathes slowly.
+2. WHILE Halloween_Mode is on, THE Lantern_Alert SHALL use `--glow` as its main color.
 3. WHILE Calm_Mode is on, THE Lantern_Alert SHALL use calm tokens only, with no glow.
-4. THE Lantern_Alert SHALL show the text "SOS alert is on" as huge display text, and SHALL show the text "Show this screen to a caregiver. This alert is only on this device." under it.
+4. THE Lantern_Alert SHALL show the text "SOS alert is on" at a font size of at least 48 CSS pixels, and SHALL show the text "Show this screen to a caregiver. This alert is only on this device." at a font size of at least 24 CSS pixels.
 5. THE Lantern_Alert SHALL NOT state or imply that any person or service was notified.
 6. WHEN the Lantern_Alert opens, THE Alert_Audio_Service SHALL start the Alert_Tone within 500 milliseconds.
 7. WHILE the Lantern_Alert is shown, THE Alert_Audio_Service SHALL repeat the Alert_Tone with no time limit, and THE Alert_Tone SHALL repeat no more than 2 times in any one second.
@@ -360,10 +360,10 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 6. WHEN a space, undo, confirm (spoken, or nothing to speak), SOS prompt shown, alert on, alert dismissed, or invalid result occurs, THE Live_Region SHALL announce that event by name within 500 ms.
 7. THE Live_Region SHALL use `aria-live="polite"` and SHALL NOT interrupt an announcement that is already being read; announcements that arrive during a reading SHALL be queued and read in order, none dropped.
 8. THE Main_Screen SHALL use only colors that come from CSS variables in the Tokens_File.
-9. THE Tokens_File SHALL define every token for both Halloween_Mode and Calm_Mode, using the values in "Visual direction (v2)" of `design-system.md`. Calm_Mode SHALL be a separate token set.
-10. THE Main_Screen SHALL make the Press_Button the largest control on the screen.
-11. THE Main_Screen SHALL use Space Grotesk for display text and Inter for all other text, and every label, prompt, and message SHALL use plain words in sentences of at most 12 words.
-12. WHILE Halloween_Mode is on, THE Main_Screen SHALL show the painted scene full-bleed and fixed behind everything, under a dark radial overlay, and SHALL put cards on translucent glass surfaces. THE page background and body SHALL NOT paint over the scene.
+9. THE Tokens_File SHALL define every color token that any CSS or TSX file uses, using the values in `design-system.md`, and Calm_Mode SHALL override only tokens that Halloween_Mode defines, plus its own `--accent` and `--on-accent`.
+10. THE Main_Screen SHALL make every clickable item at least 24 by 24 CSS pixels and the Press_Button at least 96 by 96 CSS pixels.
+11. THE Main_Screen SHALL show the message as the largest text on the screen, and every label, prompt, and message SHALL use plain words in sentences of at most 12 words.
+12. THE Main_Screen SHALL put controls on glass surfaces over the scene (a translucent `--panel` fill with a blur), and SHALL put no text on a busy part of the painting.
 13. THE Main_Screen SHALL make no flash or glow change more than 3 times in any one second, and glow SHALL fade in and out rather than strobe.
 14. THE Main_Screen SHALL set the page language to English (`en`) and the page title to "Ghost Key".
 15. IF a key is pressed that has no meaning for the current Switch_Mode, THEN THE Main_Screen SHALL keep the browser's default action for it (for example, Tab) and SHALL NOT change the message, the Telegraph tape, or the Live_Region.
@@ -418,7 +418,22 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 8. THE tests SHALL prove that every CSS transition and CSS animation of the hold animation changes only the `transform` and `opacity` properties, and that the Progress_Ring has no CSS transition on `stroke-dashoffset`.
 9. THE tests SHALL prove that the text `PLACEHOLDER(design):` appears in the source file of the Angel_Piece.
 10. THE tests SHALL prove that no Starter_Content remains in the source files or the rendered screen, as defined in Requirement 17.
-11. THE tests SHALL prove that the Tokens_File defines the "Visual direction (v2)" palette for Halloween_Mode and defines every Halloween_Mode token in Calm_Mode, as set in Requirement 16.9.
+11. THE tests SHALL prove that every color token used by a CSS or TSX file is defined in the Tokens_File, as set in Requirement 16.9.
 12. THE tests SHALL prove that the Lantern_Alert never plays its tone, and never repeats its glow, more often than the limits in Requirement 14, including at least one test that runs the alert for the longest time the fake Clock allows.
 13. THE project SHALL treat every test task as required, and IF a test fails, THEN THE project SHALL fix the code under test or correct a test that contradicts the requirements, and SHALL NOT delete the test, skip the test, or weaken its assertions to make it pass.
 14. WHEN a task is about to be marked done, THE project SHALL have run `npm test` with the result of zero failing tests, zero skipped tests, and exit code 0.
+
+### Requirement 20: Visual direction v2 (look only)
+
+**User Story:** As a user, and as a judge watching the demo, I want the screen to look like a polished Halloween night that shows clearly what each press does, so that it feels inviting and easy to learn.
+
+#### Acceptance Criteria
+
+1. WHILE Halloween_Mode is on, THE Main_Screen SHALL show the painted scene behind every glass surface, under a shade that is lighter at the top and darker at the bottom, and only the root element SHALL paint the `--bg` color.
+2. WHILE Halloween_Mode is on and Reduced_Motion is off, WHEN the mouse moves, THE Main_Screen SHALL move a soft lantern light to the pointer, light the glass surface under the pointer, and move a control marked `data-magnetic` toward the pointer by at most 8 CSS pixels.
+3. THE pointer effects in criterion 2 SHALL respond to mouse pointers only (not touch or pen), SHALL be off while Calm_Mode or Reduced_Motion is on, SHALL remove every effect when they are turned off, and SHALL NOT read or change input, message, tape, or settings state.
+4. WHILE the Switch_Mode is `one-switch`, THE Main_Screen SHALL show the hint "Tap for a dot. Hold for a dash." under the Press_Button.
+5. THE Press_Button SHALL show its key on its face as a key cap ("Space", "J", "K", or "L") and, in 2-switch and 3-switch modes, the word "Dot", "Dash", or "Next", all hidden from screen readers, so that the accessible names in Requirement 1 stay unchanged.
+6. THE Main_Screen SHALL load its font from a file inside the project and SHALL make no network request for fonts.
+7. THE Main_Screen SHALL place the Settings_Panel in the top bar, before the Message_Area and the Press_Button in keyboard order.
+

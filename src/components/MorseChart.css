@@ -1,6 +1,18 @@
-/* Morse chart: a glass reference card laid out like the classic international chart. */
+/*
+ * Morse chart, laid out like the classic international chart:
+ * A-M, N-Z, and 1-0 with . , ? in three columns of 13 rows, then the four special codes.
+ * Dots are small circles (candle, like the pumpkin). Dashes are rounded bars (plum, like the ghost).
+ * Colors come only from tokens.css.
+ */
+
 .morse-chart {
-  padding: 22px 22px 20px;
+  --dot: 6px;
+  --dash: 16px;
+  --mark-gap: 3px;
+  padding: 18px 16px 16px;
+  border-radius: var(--radius-card);
+  color: var(--text);
+  animation: morse-chart-rise 800ms var(--ease-out) 160ms both;
 }
 
 .morse-chart:focus-visible {
@@ -8,85 +20,109 @@
   outline-offset: 3px;
 }
 
+/* Short screens: the chart scrolls inside its own panel. */
+@media (max-height: 760px) and (min-width: 1080px) {
+  .morse-chart {
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
+  }
+}
+
+.morse-chart__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 6px 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
 .morse-chart__title {
-  margin: 0 0 14px;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--text);
+  letter-spacing: -0.005em;
 }
 
-.morse-chart__columns {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 14px;
+.morse-chart__legend {
+  display: inline-flex;
+  gap: 14px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
 }
 
-.morse-chart__list,
-.morse-chart__specials {
+.morse-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.morse-chart__list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.morse-chart__list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.morse-chart__list--characters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.22fr);
+  grid-template-rows: repeat(13, auto);
+  grid-auto-flow: column;
+  column-gap: 6px;
+  row-gap: 1px;
 }
 
-/* One row: the character, then its code. The code column lines up in every row. */
+.morse-chart__list--actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
 .morse-chart__entry {
   position: relative;
-  border-radius: 10px;
-  padding: 4px 8px;
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--text);
+  border: 1px solid transparent;
   transition: none;
 }
 
-.morse-chart__visual {
-  display: grid;
-  grid-template-columns: 1.4em 1fr;
-  align-items: center;
-  gap: 6px;
-  min-height: 26px;
+/* Fade only for users who have not asked for less motion. Slow fade, so it never flashes. */
+.morse-chart[data-reduced-motion='false'] .morse-chart__entry {
+  transition: color 200ms ease, opacity 200ms ease, background-color 200ms ease, border-color 200ms ease;
 }
 
-.morse-chart__name {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--text);
+.morse-chart__entry--action {
+  min-height: 40px;
+  padding: 0 12px;
+  background: var(--inset);
+  border-color: var(--border);
+  border-radius: 12px;
 }
 
-.morse-chart__pattern {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
+/* While a letter is in progress: matches stay lit, everything else dims. */
+.morse-chart[data-filtering='true'] .morse-chart__entry:not([data-highlighted='true']) {
+  opacity: 0.2;
 }
 
-.morse-chart__symbol {
-  display: inline-flex;
-  align-items: center;
+.morse-chart[data-filtering='true'] .morse-chart__entry[data-highlighted='true'] {
+  background: var(--glow-faint);
 }
 
-/* Dots are small filled circles, dashes are rounded bars. */
-.morse-chart__mark {
-  display: inline-block;
-  height: 8px;
+/* The entry you get if you stop pressing now. */
+.morse-chart__entry[data-exact='true'] {
+  background: var(--glow-faint);
+  border-color: var(--glow-soft);
+  box-shadow: 0 0 22px -6px var(--glow-soft);
 }
 
-.morse-chart__mark--dot {
-  width: 8px;
-  border-radius: 50%;
-  background: var(--dot-color, var(--pumpkin));
-}
-
-.morse-chart__mark--dash {
-  width: 16px;
-  border-radius: 999px;
-  background: var(--dash-color, var(--ghost-lilac));
+.morse-chart__entry[data-exact='true'] .morse-chart__name {
+  color: var(--glow);
 }
 
 .morse-chart__sr {
@@ -101,107 +137,143 @@
   border: 0;
 }
 
-/* Narrow cards: the three columns stack. */
-@media (max-width: 520px) {
-  .morse-chart__columns {
-    grid-template-columns: minmax(0, 1fr);
+.morse-chart__visual {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: inherit;
+}
+
+.morse-chart__name {
+  flex: none;
+  min-width: 1.15em;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variation-settings: 'opsz' 20;
+  font-feature-settings: 'tnum';
+}
+
+/* Punctuation in a small box, so a period never looks like a dot mark. */
+.morse-chart__name--glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25em;
+  height: 1.25em;
+  min-width: 0;
+  border-radius: 5px;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+
+.morse-chart__entry--action .morse-chart__name {
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+}
+
+.morse-chart__entry--action .morse-chart__visual {
+  justify-content: space-between;
+}
+
+.morse-chart__pattern {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mark-gap);
+}
+
+.morse-chart__symbol {
+  display: inline-flex;
+  align-items: center;
+}
+
+.morse-chart__mark {
+  display: inline-block;
+  flex: none;
+  height: var(--dot);
+  border-radius: var(--radius-pill);
+}
+
+.morse-chart__mark--dot {
+  width: var(--dot);
+  background: var(--glow);
+}
+
+.morse-chart__mark--dash {
+  width: var(--dash);
+  background: var(--spirit);
+}
+
+/* Symbols already pressed glow in the entries that still match. */
+.morse-chart__symbol[data-typed='true'] .morse-chart__mark {
+  box-shadow: 0 0 8px 1px var(--glow-soft);
+}
+
+.morse-chart__symbol[data-typed='true'] .morse-chart__mark--dash {
+  box-shadow: 0 0 8px 1px var(--spirit-soft);
+}
+
+@keyframes morse-chart-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
-/* Special codes: four chips under the columns. */
-.morse-chart__specials {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 10px;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
+@media (max-width: 560px) {
+  .morse-chart {
+    --dot: 5px;
+    --dash: 12px;
+    --mark-gap: 2.5px;
+    padding: 14px 10px 12px;
+  }
+
+  .morse-chart__entry {
+    padding: 0 4px;
+  }
+
+  .morse-chart__visual {
+    gap: 6px;
+  }
+
+  .morse-chart__name {
+    font-size: 0.9375rem;
+  }
 }
 
-.morse-chart__specials .morse-chart__entry {
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--text) 5%, transparent);
+/* Calm mode: plain ink marks on paper, no glow. */
+.morse-chart[data-calm='true'] {
+  animation: none;
 }
 
-.morse-chart__specials .morse-chart__visual {
-  grid-template-columns: 4.6em 1fr;
+.morse-chart[data-calm='true'] .morse-chart__mark--dot,
+.morse-chart[data-calm='true'] .morse-chart__mark--dash {
+  background: var(--text);
 }
 
-.morse-chart__specials .morse-chart__name {
-  font-size: 0.9rem;
-  color: var(--text-muted);
+.morse-chart[data-calm='true'] .morse-chart__entry[data-exact='true'] {
+  box-shadow: none;
+  border-color: var(--accent);
 }
 
-.morse-chart__specials .morse-chart__mark {
-  height: 7px;
+.morse-chart[data-calm='true'] .morse-chart__symbol[data-typed='true'] .morse-chart__mark {
+  box-shadow: none;
+  background: var(--accent);
 }
 
-.morse-chart__specials .morse-chart__mark--dot {
-  width: 7px;
+.morse-chart[data-calm='true'][data-filtering='true'] .morse-chart__entry[data-highlighted='true'] {
+  background: var(--inset);
 }
 
-.morse-chart__specials .morse-chart__mark--dash {
-  width: 16px;
-}
-
-/* SOS is red. */
-.morse-chart__entry[data-action='sos'] {
-  --dot-color: var(--sos);
-  --dash-color: var(--sos);
-  border-color: color-mix(in srgb, var(--sos) 45%, transparent);
-  background: color-mix(in srgb, var(--sos) 9%, transparent);
-}
-
-.morse-chart__entry[data-action='sos'] .morse-chart__name {
-  color: var(--sos);
-}
-
-/* While a pattern is being entered, matching rows glow and the rest dim to about 30%. */
-.morse-chart[data-filtering='true'] .morse-chart__entry {
-  opacity: 0.3;
-}
-
-.morse-chart[data-filtering='true'] .morse-chart__entry[data-highlighted='true'] {
-  opacity: 1;
-  background: color-mix(in srgb, var(--pumpkin) 16%, transparent);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--pumpkin) 45%, transparent),
-    0 0 20px color-mix(in srgb, var(--pumpkin) 20%, transparent);
-}
-
-.morse-chart__entry:hover {
-  background: color-mix(in srgb, var(--text) 7%, transparent);
-}
-
-/* Fade only for users who have not asked for less motion. Slow fade, so it never flashes. */
-.morse-chart[data-reduced-motion='false'] .morse-chart__entry {
-  transition:
-    opacity 220ms ease,
-    background-color 220ms ease;
-}
-
-/* Calm mode: no glow. A solid outline shows the matching rows, and the rest fade. */
-:root[data-theme="calm"] .morse-chart[data-filtering='true'] .morse-chart__entry {
-  opacity: 0.45;
-}
-
-:root[data-theme="calm"] .morse-chart[data-filtering='true'] .morse-chart__entry[data-highlighted='true'] {
-  opacity: 1;
-  background: transparent;
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-
-:root[data-theme="calm"] .morse-chart__entry,
-:root[data-theme="calm"] .morse-chart[data-reduced-motion='false'] .morse-chart__entry {
-  transition: none;
-}
-
-:root[data-theme="calm"] .morse-chart__entry:hover {
-  background: transparent;
-}
-
-:root[data-theme="calm"] .morse-chart__entry[data-action='sos'] {
-  background: transparent;
+@media (prefers-reduced-motion: reduce) {
+  .morse-chart {
+    animation: none;
+  }
 }

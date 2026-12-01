@@ -81,3 +81,25 @@ function nameOf(result: DecodeResult): string {
 export function accessibleTapeText(finishedResults: readonly DecodeResult[]): string {
   return finishedResults.map(nameOf).join(', ');
 }
+
+const CAPTION_ACTION_NAMES: Readonly<Record<SpecialAction, string>> = {
+  space: 'Space',
+  confirm: 'Confirm',
+  undo: 'Undo',
+  sos: 'SOS',
+};
+
+/**
+ * Short visible caption shown above a finished group: the letter, digit, or punctuation mark,
+ * or the action name. Invalid patterns get no caption (they show the Unknown label instead).
+ */
+export function tapeCaption(result: DecodeResult): string {
+  switch (result.kind) {
+    case 'character':
+      return result.character;
+    case 'action':
+      return CAPTION_ACTION_NAMES[result.action];
+    case 'invalid':
+      return '';
+  }
+}
