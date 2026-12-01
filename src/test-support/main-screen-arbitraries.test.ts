@@ -5,7 +5,7 @@ import {
   blockingModifierFlags,
   corruptedSettingsText,
   decodeResultList,
-  jklKey,
+  letterSwitchKey,
   mappedKey,
   modeWithHeldSwitches,
   modifierFlags,
@@ -28,15 +28,15 @@ describe('main-screen arbitraries', () => {
     for (const mode of sample(switchMode)) expect(MODES).toContain(mode);
   });
 
-  it('keys: mapped keys are Space or J/K/L, unmapped keys are never mapped', () => {
-    for (const key of sample(mappedKey)) expect([' ', 'j', 'k', 'l', 'J', 'K', 'L']).toContain(key);
+  it('keys: mapped keys are Space, F or J, unmapped keys are never mapped', () => {
+    for (const key of sample(mappedKey)) expect([' ', 'f', 'j', 'F', 'J']).toContain(key);
     for (const key of sample(unmappedKey)) {
-      expect([' ', 'j', 'k', 'l', 'J', 'K', 'L']).not.toContain(key);
+      expect([' ', 'f', 'j', 'F', 'J']).not.toContain(key);
       expect(key.length).toBeGreaterThan(0);
     }
-    const jkl = sample(jklKey);
-    expect(jkl.some((k) => k === k.toUpperCase())).toBe(true);
-    expect(jkl.some((k) => k === k.toLowerCase())).toBe(true);
+    const letters = sample(letterSwitchKey);
+    expect(letters.some((k) => k === k.toUpperCase())).toBe(true);
+    expect(letters.some((k) => k === k.toLowerCase())).toBe(true);
     expect(sample(anyKey).every((k) => typeof k === 'string')).toBe(true);
   });
 

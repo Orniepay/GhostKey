@@ -9,17 +9,17 @@ const MODES: readonly SwitchMode[] = ['one-switch', 'two-switch', 'three-switch'
 const TABLE: Record<SwitchMode, ReadonlyArray<readonly [string, SwitchId]>> = {
   'one-switch': [[' ', 'main']],
   'two-switch': [
-    ['j', 'dot'],
-    ['k', 'dash'],
+    ['f', 'dot'],
+    ['j', 'dash'],
   ],
   'three-switch': [
-    ['j', 'dot'],
-    ['k', 'dash'],
-    ['l', 'next'],
+    ['f', 'dot'],
+    ['j', 'dash'],
+    [' ', 'next'],
   ],
 };
 
-const ALL_KEYS = [' ', 'j', 'k', 'l', 'J', 'K', 'L', 'a', 'Enter'];
+const ALL_KEYS = [' ', 'f', 'j', 'F', 'J', 'k', 'l', 'K', 'L', 'a', 'Enter'];
 
 describe('mapKeyToSwitch mapping table', () => {
   for (const mode of MODES) {
@@ -48,31 +48,37 @@ describe('mapKeyToSwitch mapping table', () => {
     });
   }
 
-  it('one-switch ignores J, K, L; multi-switch modes ignore Space', () => {
+  it('one-switch ignores F and J; two-switch ignores Space', () => {
+    expect(mapKeyToSwitch('one-switch', 'f', true, false, false).kind).toBe('none');
     expect(mapKeyToSwitch('one-switch', 'j', true, false, false).kind).toBe('none');
     expect(mapKeyToSwitch('two-switch', ' ', true, false, false).kind).toBe('none');
-    expect(mapKeyToSwitch('three-switch', ' ', true, false, false).kind).toBe('none');
   });
 
-  it('two-switch does not map L', () => {
-    expect(mapKeyToSwitch('two-switch', 'l', true, false, false).kind).toBe('none');
-    expect(mapKeyToSwitch('two-switch', 'L', false, true, false).kind).toBe('none');
+  it('three-switch uses Space to end the letter', () => {
+    expect(mapKeyToSwitch('three-switch', ' ', true, false, false)).toEqual({
+      kind: 'press-start',
+      switchId: 'next',
+    });
+  });
+
+  it('the old keys K and L no longer map in any mode', () => {
+    for (const mode of MODES) {
+      for (const key of ['k', 'K', 'l', 'L']) {
+        expect(mapKeyToSwitch(mode, key, true, false, false).kind).toBe('none');
+      }
+    }
   });
 });
 
 describe('mapKeyToSwitch case handling', () => {
-  it('matches J, K, L in upper case (Shift or Caps Lock)', () => {
-    expect(mapKeyToSwitch('three-switch', 'J', true, false, false)).toEqual({
+  it('matches F and J in upper case (Shift or Caps Lock)', () => {
+    expect(mapKeyToSwitch('three-switch', 'F', true, false, false)).toEqual({
       kind: 'press-start',
       switchId: 'dot',
     });
-    expect(mapKeyToSwitch('three-switch', 'K', true, false, false)).toEqual({
-      kind: 'press-start',
-      switchId: 'dash',
-    });
-    expect(mapKeyToSwitch('three-switch', 'L', false, true, false)).toEqual({
+    expect(mapKeyToSwitch('three-switch', 'J', false, true, false)).toEqual({
       kind: 'press-end',
-      switchId: 'next',
+      switchId: 'dash',
     });
   });
 });

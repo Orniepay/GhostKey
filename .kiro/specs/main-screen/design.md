@@ -211,7 +211,7 @@ export function mapKeyToSwitch(
 
 export function flushHeldSwitches(held: ReadonlySet<SwitchId>): readonly SwitchId[]; // order: main, dot, dash, next
 ```
-`mapKeyToSwitch` is the single source of truth for Requirement 1.1–1.8, 1.16, 1.17: it normalizes `key` case-insensitively for J/K/L (1.6), returns `none` for Ctrl/Alt/Meta combinations (1.8) and for keys the current mode does not map (1.16), returns `none` for a repeat on an already-held switch (1.17), and returns `none` for `press-end` when the switch is not currently held. The hook calls `event.preventDefault()` itself whenever the result is not `none`, or when the key matches a mode's switch but the press is a no-op repeat (1.7), and otherwise leaves the browser default alone (1.8, 16.15). `flushHeldSwitches` returns a fixed, deterministic order so that "exactly one `press-end` per held switch" (1.15, 1.18) is also deterministic for tests.
+`mapKeyToSwitch` is the single source of truth for Requirement 1.1–1.8, 1.16, 1.17: it normalizes `key` case-insensitively for F and J (1.6), maps Space to `main` in one-switch mode and to `next` in three-switch mode (1.5), returns `none` for Ctrl/Alt/Meta combinations (1.8) and for keys the current mode does not map (1.16), returns `none` for a repeat on an already-held switch (1.17), and returns `none` for `press-end` when the switch is not currently held. The hook calls `event.preventDefault()` itself whenever the result is not `none`, or when the key matches a mode's switch but the press is a no-op repeat (1.7), and otherwise leaves the browser default alone (1.8, 16.15). `flushHeldSwitches` returns a fixed, deterministic order so that "exactly one `press-end` per held switch" (1.15, 1.18) is also deterministic for tests.
 
 The hook keeps `heldSwitches` as a `Set<SwitchId>` purely to drive `mapKeyToSwitch`'s `alreadyHeld`/`flushHeldSwitches` inputs; the authoritative held-switch state for timing is the core's own `InputState.heldSwitches`.
 
@@ -339,7 +339,7 @@ export type AnnouncementEvent =
 export function announcementText(event: AnnouncementEvent): string;
 ```
 
-**`PressButton.tsx`** — a real `<button>` per `SwitchId`, accessible name built from a fixed table (`"Switch, or Space key"`, etc.), `onPointerDown`/`onPointerUp` wired to `pressButtonHandlers(switchId)`, drawn as a large pill with a verb and a keyboard-key chip ("Hold" and "Space", or "Dot" and "J") and a magnetic pull (`data-magnetic`), Space key explicitly **not** bound to `onKeyDown` activation (the browser's native `Enter`/click activation for `<button>` is kept; Space is prevented globally by `use-switch-controller`'s `keydown` listener before it would reach the button, so native Space-activates-button behavior never fires — 1 Space reservation, 15.13).
+**`PressButton.tsx`** — a real `<button>` per `SwitchId`, accessible name built from a fixed table (`"Switch, or Space key"`, etc.), `onPointerDown`/`onPointerUp` wired to `pressButtonHandlers(switchId)`, drawn as a large pill with a verb and a keyboard-key chip ("Hold" and "Space", "Dot" and "F", "Dash" and "J", or "End letter" and "Space"; the names and keys come from `SWITCH_KEYS` and `SWITCH_KEY_LABELS` in `switch-key-mapping.ts`) and a magnetic pull (`data-magnetic`), Space key explicitly **not** bound to `onKeyDown` activation (the browser's native `Enter`/click activation for `<button>` is kept; Space is prevented globally by `use-switch-controller`'s `keydown` listener before it would reach the button, so native Space-activates-button behavior never fires — 1 Space reservation, 15.13).
 
 ### Features (`src/features/`)
 
@@ -408,7 +408,7 @@ No other browser storage or network call exists anywhere in this feature (15.11,
 
 ### Property 1: Key mapping is a pure, total function of mode and key state
 
-*For any* `SwitchMode`, any key string, any combination of down/up, repeat, already-held, and blocking-modifier flags, `mapKeyToSwitch` returns `none` whenever the key has a blocking modifier or does not belong to the mode, returns `none` for a `press-start` request when the switch is already held (no Key_Repeat duplicate), returns `none` for a `press-end` request when the switch is not held, and otherwise returns the `press-start`/`press-end` result for the correct `SwitchId`, case-insensitively for J/K/L.
+*For any* `SwitchMode`, any key string, any combination of down/up, repeat, already-held, and blocking-modifier flags, `mapKeyToSwitch` returns `none` whenever the key has a blocking modifier or does not belong to the mode, returns `none` for a `press-start` request when the switch is already held (no Key_Repeat duplicate), returns `none` for a `press-end` request when the switch is not held, and otherwise returns the `press-start`/`press-end` result for the correct `SwitchId`, case-insensitively for F and J.
 
 **Validates: Requirements 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.16, 1.17**
 
@@ -648,3 +648,17 @@ Generators are added to a new `src/test-support/main-screen-arbitraries.ts` (not
 | 17 (starter content removal) | Example/smoke tests asserting absence of fixed strings/files and a clean build/lint/test run |
 | 18 (code organization) | Structural/grep-style example tests, mirroring `morse-purity.test.ts` |
 | 19 (test process) | Satisfied by the fakes, runs ≥100, tags, and gating described above; no separate property |
+
+## Master branch changes (hybrid of main and dev)
+
+The `master` branch is `main` with these changes only. Everything else keeps main's design.
+
+- **Live 1-switch hold (from dev).** `InputArea` runs `useHoldFrames` while the `main` switch is held: it asks for one redraw per animation frame and only reads the Clock (it never sends input). The core input state does not change while time passes, so without it the ring, the Angel_Piece, and the pumpkin-to-ghost change froze until release. Now they move during the press (Requirement 3.1).
+- **Hold icon size (from dev).** `ICON_RENDER_PX` is 192 (three quarters of the 256 px PNGs). The art is centered in main's 260 px stage at `--hold-icon-size`, inside main's ring (Requirement 3.8).
+- **Clean ring ends.** `ProgressRing` hides the fill while the ring is empty, so no sliver shows at the top, and draws a full ring solid (no dash), so no hairline seam shows where the dash would meet itself.
+- **Ghost glow color (from dev).** The ghost's glow layer uses `--ghost-glow` and `--ghost-glow-soft` (white and lilac) instead of the pumpkin's `--glow`. It is a static `filter`; only the layer's opacity changes (Requirement 7.2).
+- **Keys and the third switch.** `SWITCH_KEYS` in `switch-key-mapping.ts` is the one place keys are set: Space for `main`; F for `dot`, J for `dash`, and Space for `next` (shown as "End letter"). `main` and `next` share Space, so `pointerPress` only accepts a mapping for the button's own switch (Requirements 1.3 to 1.6, 1.14, 1.20).
+- **Hints.** 1-switch: "Tap for a dot. Hold for a dash." 2- and 3-switch: "F for dot, J for dash, Space ends the letter", built from `SWITCH_KEY_LABELS`, with commas and never a middle dot (Requirement 1.19).
+- **Morse chart legend.** A dot mark and a dash mark with the words "dot" and "dash" sit next to the title, using the chart's own mark classes, hidden from screen readers (Requirement 10.15).
+- **Mode button.** The Calm mode toggle became a button that names the other look: "Calm mode" with a moon in Kiroween (Halloween) mode, "Kiroween mode" with a pumpkin in Calm mode. Accessible name "Switch to …", no `aria-pressed` (Requirement 15.1).
+- **Tab icon (from dev).** `public/favicon.svg` is the Ghost Key ghost instead of the Vite logo (Requirement 17.7).

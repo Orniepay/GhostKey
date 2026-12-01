@@ -258,17 +258,21 @@ describe('settings', () => {
   it('switches to Calm mode at once without losing the message', () => {
     const { storage } = renderApp()
     enter('.')
-    fireEvent.click(screen.getByRole('button', { name: 'Calm mode' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Calm mode' }))
     expect(document.documentElement.getAttribute('data-theme')).toBe('calm')
     expect(messageText()).toBe('E')
     expect(storage.snapshot()[SETTINGS_STORAGE_KEY]).toContain('"calmMode":true')
+    // The button now offers the way back.
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Kiroween mode' }))
+    expect(document.documentElement.getAttribute('data-theme')).toBe('halloween')
+    expect(messageText()).toBe('E')
   })
 
   it('changes the switch mode and keeps the message', () => {
     renderApp()
     enter('.')
     fireEvent.click(screen.getByRole('radio', { name: '3-switch' }))
-    expect(screen.getByRole('button', { name: /Next switch/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /End letter switch/ })).toBeTruthy()
     expect(messageText()).toBe('E')
   })
 

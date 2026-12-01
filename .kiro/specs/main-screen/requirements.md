@@ -32,7 +32,7 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 - **Dash_Limit**: The `dashLimitMs` value in the core `TimingSettings`.
 - **Progress_Ring**: The ring around the pumpkin that fills clockwise with the Hold_Progress.
 - **Angel_Piece**: The one combined halo-and-wings image, the file `src/assets/icons/pumpkin-halo-wings-top.svg`. It has the same canvas size as `pumpkin-body.png` and is drawn at its start position above the pumpkin's head. It is not the Progress_Ring.
-- **Ghost_Glow**: The soft `--glow` layer behind the ghost after a dash.
+- **Ghost_Glow**: The soft white and lilac glow (`--ghost-glow` and `--ghost-glow-soft`) behind the ghost after a dash: a ghost's own colors, not the pumpkin's candle orange.
 - **Lit_Face**: The `pumpkin-face-lit.svg` layer drawn over `pumpkin-body.png`.
 - **Reduced_Motion**: The state in which the device reports `prefers-reduced-motion: reduce`.
 - **Halloween_Mode**: The default theme with the painted scene, pumpkins, ghosts, and glow.
@@ -65,22 +65,24 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 
 1. WHILE the Switch_Mode is `one-switch`, WHEN the Space key goes down and the `main` switch is not held, THE Switch_Controller SHALL send a `press-start` event for the `main` switch.
 2. WHILE the Switch_Mode is `one-switch`, WHEN the Space key goes up and the `main` switch is held, THE Switch_Controller SHALL send a `press-end` event for the `main` switch.
-3. WHILE the Switch_Mode is `two-switch` or `three-switch`, WHEN the J key goes down or up, THE Switch_Controller SHALL send a `press-start` or `press-end` event for the `dot` switch.
-4. WHILE the Switch_Mode is `two-switch` or `three-switch`, WHEN the K key goes down or up, THE Switch_Controller SHALL send a `press-start` or `press-end` event for the `dash` switch.
-5. WHILE the Switch_Mode is `three-switch`, WHEN the L key goes down or up, THE Switch_Controller SHALL send a `press-start` or `press-end` event for the `next` switch.
-6. THE Switch_Controller SHALL match the J, K, and L keys whether Caps Lock or Shift makes the key value uppercase or lowercase.
+3. WHILE the Switch_Mode is `two-switch` or `three-switch`, WHEN the F key goes down or up, THE Switch_Controller SHALL send a `press-start` or `press-end` event for the `dot` switch.
+4. WHILE the Switch_Mode is `two-switch` or `three-switch`, WHEN the J key goes down or up, THE Switch_Controller SHALL send a `press-start` or `press-end` event for the `dash` switch.
+5. WHILE the Switch_Mode is `three-switch`, WHEN the Space key goes down or up, THE Switch_Controller SHALL send a `press-start` or `press-end` event for the `next` switch, which is shown to the user as "End letter". WHILE the Switch_Mode is `two-switch`, THE Switch_Controller SHALL map no switch to the Space key.
+6. THE Switch_Controller SHALL match the F and J keys whether Caps Lock or Shift makes the key value uppercase or lowercase. The keys are defined in one place, `SWITCH_KEYS` in `src/hooks/switch-key-mapping.ts`. (F and J sit far apart and have the bumps a user can feel; Space is the biggest key.)
 7. WHEN a key goes down or up for a key that the current Switch_Mode maps to a switch, THE Switch_Controller SHALL call `preventDefault` on the event, including repeated key-down events of a held key.
 8. IF a key-down or key-up event has the Control, Alt, or Meta modifier active, THEN THE Switch_Controller SHALL send no input event, SHALL NOT call `preventDefault`, and SHALL leave the browser's default action in place.
 9. WHEN a pointer goes down on a Press_Button, THE Switch_Controller SHALL send a `press-start` event for the switch of that button, and WHEN that pointer goes up, THE Switch_Controller SHALL send the matching `press-end` event.
 10. WHILE a pointer is down on a Press_Button, THE Switch_Controller SHALL keep the press active when the pointer moves outside the button, until the pointer goes up or the browser cancels the pointer.
 11. WHILE the Switch_Mode is `one-switch`, THE Main_Screen SHALL show one Press_Button for the `main` switch.
 12. WHILE the Switch_Mode is `two-switch`, THE Main_Screen SHALL show two Press_Buttons, one for `dot` and one for `dash`.
-13. WHILE the Switch_Mode is `three-switch`, THE Main_Screen SHALL show three Press_Buttons, one for `dot`, one for `dash`, and one for `next`.
-14. THE Press_Button SHALL have an accessible name that contains both the name of its switch and the key that works the same way, in the form "Switch, or Space key" for `main`, "Dot switch, or J key" for `dot`, "Dash switch, or K key" for `dash`, and "Next switch, or L key" for `next`.
+13. WHILE the Switch_Mode is `three-switch`, THE Main_Screen SHALL show three Press_Buttons, one for `dot`, one for `dash`, and one for `next`, labeled "Dot", "Dash", and "End letter" with their key chips F, J, and Space.
+14. THE Press_Button SHALL have an accessible name that contains both the name of its switch and the key that works the same way, in the form "Switch, or Space key" for `main`, "Dot switch, or F key" for `dot`, "Dash switch, or J key" for `dash`, and "End letter switch, or Space key" for `next`.
 15. WHEN the window loses focus or the browser cancels a pointer while a switch is held, THE Switch_Controller SHALL send exactly one `press-end` event for each held switch, so that no switch stays held without a real press.
 16. IF a key or pointer event arrives for a switch that the current Switch_Mode does not have, THEN THE Switch_Controller SHALL send no input event for that event.
 17. WHEN a key-down event repeats for a key whose switch is already held, THE Switch_Controller SHALL send no additional `press-start` event, so that one physical press produces exactly one `press-start` and one `press-end`.
 18. WHEN the Switch_Mode changes while one or more switches are held, THE Switch_Controller SHALL send exactly one `press-end` event for each held switch before the new Switch_Mode takes effect.
+19. THE Main_Screen SHALL show a one-line hint under the Press_Buttons: "Tap for a dot. Hold for a dash." in `one-switch` mode; "F for dot, J for dash" in `two-switch` mode; and "F for dot, J for dash, Space ends the letter" in `three-switch` mode, with a pumpkin emoji before "dot" and a ghost emoji before "dash" in Halloween_Mode only. THE hint SHALL separate its parts with commas and SHALL NOT contain a middle dot (`·`), which looks like a Morse dot.
+20. WHEN a pointer press or release reaches a Press_Button, THE Switch_Controller SHALL send events only for that button's own switch, even though `main` and `next` share the Space key.
 
 ### Requirement 2: Input pipeline and time
 
@@ -107,14 +109,14 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 
 #### Acceptance Criteria
 
-1. WHILE the Switch_Mode is `one-switch` and the `main` switch is held, THE Hold_Icon SHALL compute the Hold_Progress on each animation frame by calling `computeHoldProgress` with the press start time of the `main` switch, the Clock value, and the Dash_Limit, and SHALL draw the resulting progress in the same frame.
+1. WHILE the Switch_Mode is `one-switch` and the `main` switch is held, THE Hold_Icon SHALL compute the Hold_Progress on each animation frame by calling `computeHoldProgress` with the press start time of the `main` switch, the Clock value, and the Dash_Limit, and SHALL draw the resulting progress in the same frame. Because the core input state does not change while time passes during a hold, THE Input_Area SHALL ask for a redraw on every animation frame while the `main` switch is held, so the ring fills, the Angel_Piece slides down, and the pumpkin turns into the ghost during the press. The redraw only reads the Clock and SHALL send no input event.
 2. THE Hold_Icon SHALL take every progress value and every dash decision it draws from `computeHoldProgress`, and SHALL use no timer of its own to decide progress or dash.
 3. WHILE any switch is held in Halloween_Mode, THE Hold_Icon SHALL show the Lit_Face at opacity 1.0, and THE Hold_Icon SHALL show the Lit_Face at opacity 0 while no switch is held, with no time limit on how long the held state may last.
 4. WHILE any switch is held in Halloween_Mode and Reduced_Motion is off, THE Hold_Icon SHALL fade the Lit_Face and its glow layer in over 100 to 300 ms after the press and out over 100 to 300 ms after the release, with opacity changing in one direction during each fade, and SHALL NOT change them from dark to lit more than 3 times in any 1 second.
 5. WHILE the Switch_Mode is `two-switch` or `three-switch` and the `dot` switch is held, THE Hold_Icon SHALL show the lit pumpkin and SHALL draw no Progress_Ring.
 6. WHILE the Switch_Mode is `two-switch` or `three-switch` and the `dash` switch is held, THE Hold_Icon SHALL show the ghost with the Ghost_Glow.
 7. THE Hold_Icon SHALL draw each icon as one SVG with a body layer (`<image>` of the PNG) and a face layer (`<image>` of the face SVG) of the same width and height.
-8. THE Hold_Icon SHALL draw each PNG at a rendered width of at most 50% of the pixel width of that PNG file.
+8. THE Hold_Icon SHALL draw each PNG at a rendered width of exactly 75% of the pixel width of that PNG file (192 CSS pixels for the 256-pixel files), so no PNG is stretched past its file size.
 9. IF the pumpkin and face layers are offset from each other by more than 1 pixel in the rendered icon, THEN THE Hold_Icon SHALL correct them with one offset constant and SHALL leave the files in `src/assets/icons/` unchanged.
 10. WHEN a switch press or release occurs while Reduced_Motion is on, THE Hold_Icon SHALL change the Lit_Face opacity between 0 and 1.0 within one animation frame and SHALL use no fade.
 11. IF the body layer or the face layer fails to load, THEN THE Hold_Icon SHALL keep the other layer displayed, SHALL keep accepting and registering switch presses, and SHALL show the placeholder shape required by criterion 12 of Requirement 7 in place of the failed layer, together with a text label naming the missing icon.
@@ -244,6 +246,7 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 12. WHEN a symbol is added to the core `pendingPattern`, THE Morse_Chart SHALL highlight a subset of the entries that were highlighted before the symbol was added (the highlighted set never grows as symbols are added).
 13. IF `matchingCharacters` returns no entries for the core `pendingPattern`, THEN THE Morse_Chart SHALL keep all 43 entries visible, SHALL highlight none of them, and SHALL NOT change or clear the `pendingPattern`.
 14. WHILE the device's `prefers-reduced-motion` setting is on, THE Morse_Chart SHALL change entries between highlighted and faded with no animation, and SHALL NOT flash any entry more than 3 times per second at any setting.
+15. THE Morse_Chart SHALL show a legend next to its title with one dot mark labeled "dot" and one dash mark labeled "dash", drawn with the same marks as the chart entries. The legend SHALL be hidden from screen readers, because every entry already says its code in words.
 
 ### Requirement 11: Message area
 
@@ -331,8 +334,8 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 
 #### Acceptance Criteria
 
-1. THE Settings_Panel SHALL provide a Calm_Mode toggle that exposes an `aria-pressed` value of `true` while Calm_Mode is on and `false` while it is off, and an accessible name that states its purpose (for example "Calm mode"). THE Settings_Panel SHALL also provide a choice of exactly three options: 1-switch, 2-switch, and 3-switch mode, each with an accessible name, where exactly one option is selected at any time.
-2. WHEN the Calm_Mode toggle is activated, THE Main_Screen SHALL change between Halloween_Mode and Calm_Mode within 100 ms, without a page reload, and SHALL keep the current message text, telegraph tape, and entered presses unchanged.
+1. THE Settings_Panel SHALL provide a mode button that names the look it switches to: it shows "Calm mode" (with a moon icon) while Halloween_Mode is on, and "Kiroween mode" (with a pumpkin icon) while Calm_Mode is on. Its accessible name SHALL be "Switch to Calm mode" or "Switch to Kiroween mode", and it SHALL NOT use `aria-pressed`, because its label flips. (Kiroween mode is the name the screen uses for Halloween_Mode.) THE Settings_Panel SHALL also provide a choice of exactly three options: 1-switch, 2-switch, and 3-switch mode, each with an accessible name, where exactly one option is selected at any time.
+2. WHEN the mode button is activated, THE Main_Screen SHALL change between Halloween_Mode and Calm_Mode within 100 ms, without a page reload, and SHALL keep the current message text, telegraph tape, and entered presses unchanged.
 3. WHEN a Switch_Mode is chosen, THE Main_Screen SHALL change to that mode within 100 ms, without a page reload, and THE Switch_Controller SHALL send exactly one `mode-change` event that names the chosen mode. IF the chosen mode is already the active mode, THEN THE Switch_Controller SHALL NOT send a `mode-change` event.
 4. WHEN a setting changes, THE Settings_Store SHALL save the complete Saved_Settings to `localStorage` within 100 ms.
 5. WHEN the Main_Screen starts, THE Settings_Store SHALL read the Saved_Settings before the first screen render and THE Main_Screen SHALL apply them, so that the first render shows the saved Calm_Mode and Switch_Mode with no visible change to the other mode afterward.
@@ -382,6 +385,7 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 4. THE project SHALL keep every file that is in `src/assets/icons/` and `src/assets/scenes/` before the removal, with the same file names and the same contents.
 5. THE Main_Screen SHALL NOT display any Starter_Content text. This includes "Get started", "Edit src/App.tsx and save to test HMR", "count is", "Click on the Vite and React logos to learn more", and any click counter button.
 6. WHEN the Starter_Content removal is complete, THE project SHALL pass `npm run build`, `npm run lint`, and `npm test` with zero errors, so that no deleted file is still imported.
+7. THE browser tab icon `public/favicon.svg` SHALL be the Ghost Key ghost (a white ghost with a dot and a dash for a mouth), not the Vite logo.
 
 ### Requirement 18: Code organization
 

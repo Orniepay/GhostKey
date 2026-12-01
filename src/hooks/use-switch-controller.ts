@@ -12,7 +12,7 @@ import {
 } from '../core/morse'
 import { createMonotonicClock } from '../services/clock'
 import { shouldRequestFrame, useFrameLoop } from './use-frame-loop'
-import { flushHeldSwitches, mapKeyToSwitch } from './switch-key-mapping'
+import { flushHeldSwitches, mapKeyToSwitch, SWITCH_KEYS } from './switch-key-mapping'
 
 export interface PointerHandlers {
   readonly onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void
@@ -34,14 +34,6 @@ export interface SwitchController {
   readonly pressButtonHandlers: (switchId: SwitchId) => PointerHandlers
   /** Releases every held switch, then sends one mode-change for the current mode. Clears the pending pattern. */
   readonly resetInput: () => void
-}
-
-/** The key that works each switch, used to ask the mapping whether a mode has the switch. */
-const KEY_FOR_SWITCH: Readonly<Record<SwitchId, string>> = {
-  main: ' ',
-  dot: 'j',
-  dash: 'k',
-  next: 'l',
 }
 
 interface Engine {
@@ -118,15 +110,17 @@ function createEngine(mode: SwitchMode, editingState: EditingState): Engine {
     if (document.visibilityState === 'hidden') releaseAll()
   }
 
+  // Asks the key mapping whether this mode has the switch. `main` and `next` share Space,
+  // so a button only ever works its own switch.
   const pointerPress = (isDown: boolean, switchId: SwitchId): void => {
     const mapping = mapKeyToSwitch(
       currentMode,
-      KEY_FOR_SWITCH[switchId],
+      SWITCH_KEYS[switchId],
       isDown,
       held.has(switchId),
       false,
     )
-    if (mapping.kind === 'none') return
+    if (mapping.kind === 'none' || mapping.switchId !== switchId) return
     press(mapping.kind, mapping.switchId)
   }
 

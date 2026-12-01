@@ -24,6 +24,8 @@ describe('tokens.css', () => {
     expect(halloween['--pumpkin-deep']).toBe('#F27A1A');
     expect(halloween['--ghost-lilac']).toBe('#B9A4FF');
     expect(halloween['--ghost-white']).toBe('#F6F3FF');
+    expect(halloween['--ghost-glow']).toBe('#CDB2EC');
+    expect(halloween['--ghost-glow-soft']).toBe('rgba(205, 178, 236, 0.32)');
     expect(halloween['--sos']).toBe('#FF5A5F');
     expect(halloween['--gradient-accent']).toContain('linear-gradient');
   });

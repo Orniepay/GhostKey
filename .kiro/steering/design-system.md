@@ -11,15 +11,15 @@ This section overrides every older rule below that conflicts with it.
 - Palette (all in tokens.css): near-black midnight base, translucent dark glass surfaces, pumpkin amber and ghost lilac as the two accents, amber-to-lilac gradients for the title, borders and active states, soft white text with muted lilac-gray secondary text.
 - Type: Space Grotesk for display text and Inter for interface text, from Google Fonts. Large, confident headings. No horror fonts.
 - Surfaces: floating glass cards with background blur, a 1px faint light border, a soft highlight on the top edge, 20 to 28px rounded corners, soft shadows, and a pointer-following spotlight glow.
-- Controls: pill buttons with a gradient hairline border, glow and a slight lift on hover, a slight press-in on click, and a magnetic pull toward the pointer on big buttons. Segmented control for switch mode, a toggle switch for Calm mode, small inline SVG icons.
+- Controls: pill buttons with a gradient hairline border, glow and a slight lift on hover, a slight press-in on click, and a magnetic pull toward the pointer on big buttons. Segmented control for switch mode, a mode button that names the other look ("Calm mode" with a moon while in Kiroween mode, "Kiroween mode" with a pumpkin while in Calm mode), small inline SVG icons.
 - Custom cursor (pointer devices only): a small glowing dot with a trailing ring that grows over buttons.
 - Motion: staggered fade-and-rise on load, smooth 200 to 400ms transitions, slow ambient loops (fog, twinkling stars, floating). Nothing strobes faster than 3 times a second. Reduced motion turns ambient and cursor motion off.
-- Morse chart: a compact reference card laid out like the classic international Morse chart, in three columns (A to M, N to Z, numbers then punctuation). Each row is a bold character followed by its code drawn as dots (small filled circles) and dashes (rounded bars). Matching rows glow; the rest dim. Special codes as four chips underneath. Pumpkins and ghosts live in the hold stage and the tape, not in the chart.
-- The hold icon is the hero of the screen (about 220px).
+- Morse chart: a compact reference card laid out like the classic international Morse chart, in three columns (A to M, N to Z, numbers then punctuation). Each row is a bold character followed by its code drawn as dots (small filled circles) and dashes (rounded bars). Matching rows glow; the rest dim. Special codes as four chips underneath. A small legend next to the title shows what the two marks mean (dot, dash). Pumpkins and ghosts live in the hold stage and the tape, not in the chart.
+- The hold icon is the hero of the screen: the pumpkin and ghost art is 192 px wide inside a 260 px stage, with the ring around it.
 - Calm mode: the same layout as a warm paper theme with no blur, glow, cursor or ambient motion.
 
 ## Two modes
-- **Halloween mode (default):** Person 3's painted Halloween night scene with subtle coded animation, pumpkin and ghost icons, and glow effects.
+- **Halloween mode (default), called Kiroween mode on screen:** Person 3's painted Halloween night scene with subtle coded animation, pumpkin and ghost icons, and glow effects.
 - **Calm mode:** a warm, paper-like light theme with no scene, no glow, and no animation. Pumpkins and ghosts become simple dot and dash marks.
 - Switching modes must work with one switch (accessibility rule 1).
 
@@ -60,9 +60,10 @@ Person 3's icon colors: pumpkin #C2610A, #892402, #A23B04; mouth #BA5A33; outlin
   - **Body:** the PNG, placed with an `<image>` element. Never auto-trace or convert the PNG to vector shapes; that loses detail.
   - **Face:** the face SVG file, placed with a second `<image>` element on top.
 - Pumpkin lighting is done in code: **off** = only the painted face shows (the lit face layer is fully transparent); **lit** = the lit face layer fades in to full opacity and a soft `--glow` glow appears around the pumpkin (CSS `drop-shadow`). It fades in and out and never flashes. The pumpkin is lit while the switch is pressed.
-- The ghost's face always shows. When the ghost is active (a press has become a dash), it gets the same soft `--glow` glow.
+- The ghost's face always shows. When the ghost is active (a press has become a dash), it gets a soft white and lilac glow (`--ghost-glow`, `--ghost-glow-soft`): a ghost's own colors, never the pumpkin's candle orange.
 - If the two layers do not line up, fix it with one offset value in code. Never edit Person 3's files.
-- Never show a PNG larger than its real size allows (a 256 × 256 PNG is shown at most 128 pixels wide), so it stays sharp on high-resolution screens.
+- Never show a PNG larger than its real size. The hold icon draws the 256 × 256 PNGs at 192 pixels (three quarters of the file).
+- The browser tab icon (`public/favicon.svg`) is the Ghost Key ghost with a dot and a dash for a mouth.
 - If an icon's face can't be read at chart size, the chart uses the simple dot and dash marks instead.
 - Dot and dash marks use the shapes from `calm-dot.svg` and `calm-dash.svg`, but are always colored with CSS tokens (for example as a CSS mask filled with `var(--text)`), never with the files' fixed black. Calm mode uses only these marks.
 - Art that is still missing uses placeholder shapes marked `PLACEHOLDER(design):`.
@@ -70,11 +71,18 @@ Person 3's icon colors: pumpkin #C2610A, #892402, #A23B04; mouth #BA5A33; outlin
 
 ## Hold halo
 - While the switch is held in 1-switch mode, a ring (the halo) around the pumpkin fills clockwise from 0 to 100 percent, using the hold progress from `src/core/morse/` (never its own timer math).
-- The ring is drawn in `--glow` in Halloween mode and `--accent` in calm mode, on a faint track so the empty part is visible.
+- `InputArea` redraws on every animation frame while the 1-switch key is held, so the ring fills, the halo and wings slide down, and the pumpkin turns into the ghost during the press, not after it. The redraw only reads the clock; it never sends input.
+- The ring is drawn in `--glow` in Halloween mode and `--accent` in calm mode, on a faint track so the empty part is visible. No sliver of the fill shows while the ring is empty, and a full ring is one solid circle with no seam.
 - At exactly 100 percent (the dash limit), the pumpkin fades into the ghost, to show that releasing now gives a dash. Releasing before 100 percent gives a dot.
 - In calm mode, the dot mark changes to the dash mark at 100 percent instead.
 - Screen readers are not told every change in the ring; they hear the result ("dot" or "dash") when the press ends.
 - With reduced motion, the ring still fills (it is information, not decoration), but the pumpkin-to-ghost change and the glow happen instantly, without fading.
+
+## Press buttons, keys and hints
+- 1-switch: the big "Hold" pill with the Space key chip. The hint under it says "Tap for a dot. Hold for a dash."
+- 2-switch: "Dot" (F) and "Dash" (J). 3-switch adds "End letter" (Space), which ends the letter.
+- F and J sit far apart and have the bumps you can feel. Space is the biggest key. Keys are set in one place: `SWITCH_KEYS` and `SWITCH_KEY_LABELS` in `src/hooks/switch-key-mapping.ts`.
+- The 2- and 3-switch hint names the keys: "F for 🎃 dot, J for 👻 dash, Space ends the letter". Parts are split with commas, never a middle dot (·), because a middle dot looks like a Morse dot. Calm mode drops the emoji.
 
 ## Telegraph tape
 - A strip near the top of the screen shows the dots and dashes entered so far, drawn as small pumpkins and ghosts, with a thin divider between letters.

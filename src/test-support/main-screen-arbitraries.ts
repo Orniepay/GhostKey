@@ -18,13 +18,13 @@ export interface SavedSettingsShape {
   readonly switchMode: SwitchMode;
 }
 
-/** The letter keys J, K, L in either case. */
-export const jklKey: fc.Arbitrary<string> = fc.constantFrom('j', 'k', 'l', 'J', 'K', 'L');
+/** The letter keys F and J in either case. */
+export const letterSwitchKey: fc.Arbitrary<string> = fc.constantFrom('f', 'j', 'F', 'J');
 
-/** Keys that can map to a switch in some mode: Space and J, K, L in both cases. */
-export const mappedKey: fc.Arbitrary<string> = fc.oneof(fc.constant(' '), jklKey);
+/** Keys that can map to a switch in some mode: Space, and F and J in both cases. */
+export const mappedKey: fc.Arbitrary<string> = fc.oneof(fc.constant(' '), letterSwitchKey);
 
-const MAPPED_KEYS: ReadonlySet<string> = new Set([' ', 'j', 'k', 'l', 'J', 'K', 'L']);
+const MAPPED_KEYS: ReadonlySet<string> = new Set([' ', 'f', 'j', 'F', 'J']);
 
 /** Keys that map to no switch in any mode. */
 export const unmappedKey: fc.Arbitrary<string> = fc
@@ -47,12 +47,16 @@ export const unmappedKey: fc.Arbitrary<string> = fc
       'z',
       '0',
       '.',
+      'k',
+      'K',
+      'l',
+      'L',
     ),
     fc.string({ minLength: 1, maxLength: 3 }),
   )
   .filter((key) => !MAPPED_KEYS.has(key));
 
-/** Any key: mapped, unmapped, or J/K/L in either case. */
+/** Any key: mapped, unmapped, or F/J in either case. */
 export const anyKey: fc.Arbitrary<string> = fc.oneof(mappedKey, unmappedKey);
 
 export interface ModifierFlags {

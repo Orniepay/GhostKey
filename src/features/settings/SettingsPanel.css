@@ -92,43 +92,9 @@
   letter-spacing: 0.02em;
 }
 
-/* Calm mode toggle switch with a moon icon */
-.toggle {
-  padding-right: 0.8rem;
-}
-
+/* The Calm or Kiroween mode button: an icon and the name of the look it switches to. */
 .settings-panel__icon {
   color: var(--ghost-lilac);
-}
-
-.toggle__track {
-  position: relative;
-  width: 38px;
-  height: 22px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--text) 12%, transparent);
-  transition: background-color 260ms ease;
-}
-
-.toggle__thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--text);
-  transition: transform 280ms var(--ease-out);
-}
-
-.toggle[aria-pressed='true'] .toggle__track {
-  background: var(--gradient-accent);
-}
-
-.toggle[aria-pressed='true'] .toggle__thumb {
-  transform: translateX(16px);
-  background: var(--ghost-white);
 }
 
 /* "This setting will not be remembered" floats under the bar. */
@@ -167,19 +133,6 @@
 
 :root[data-theme="calm"] .segmented__option:hover .segmented__input:checked + .segmented__text {
   color: var(--on-accent);
-}
-
-:root[data-theme="calm"] .toggle__track,
-:root[data-theme="calm"] .toggle__thumb {
-  transition: none;
-}
-
-:root[data-theme="calm"] .toggle[aria-pressed='true'] .toggle__track {
-  background: var(--accent);
-}
-
-:root[data-theme="calm"] .toggle[aria-pressed='true'] .toggle__thumb {
-  background: var(--on-accent);
 }
 
 @media (max-width: 560px) {

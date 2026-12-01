@@ -1,6 +1,6 @@
 /* Colors come only from tokens.css. Only opacity and transform are transitioned. */
 
-/* The hero of the screen: the art is about 220 px wide inside a 260 px stage with the ring around it. */
+/* The hero of the screen: the art is 192 px wide (set by HoldIcon.tsx) inside a 260 px stage with the ring around it. */
 .hold-icon {
   position: relative;
   display: inline-block;
@@ -18,15 +18,19 @@
   filter: drop-shadow(0 0 7px color-mix(in srgb, var(--glow) 70%, transparent));
 }
 
+/* The art is centered in the stage at the size HoldIcon.tsx sets in --hold-icon-size. */
 .hold-icon__art {
   position: absolute;
-  inset: 20px;
+  inset: 0;
+  width: var(--hold-icon-size, 192px);
+  height: var(--hold-icon-size, 192px);
+  margin: auto;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* The svg keeps its 128 px size attributes. CSS scales it up to fill the art area. */
+/* The svg fills the art area. */
 .hold-icon__art svg {
   display: block;
   width: 100%;
@@ -45,6 +49,11 @@
 /* A static drop-shadow on a separate layer. Only its opacity changes. */
 .hold-icon__glow {
   filter: drop-shadow(0 0 12px var(--glow));
+}
+
+/* The ghost glows white and lilac, a ghost's own colors, not the pumpkin's candle orange. Also never animated. */
+.hold-icon__ghost .hold-icon__glow {
+  filter: drop-shadow(0 0 14px var(--ghost-glow)) drop-shadow(0 0 34px var(--ghost-glow-soft));
 }
 
 .hold-icon__angel {

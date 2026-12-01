@@ -52,6 +52,16 @@ describe('MorseChart', () => {
     expect(document.querySelector('img')).toBeNull()
   })
 
+  it('explains the two marks in a legend next to the title, using the same marks as the chart', () => {
+    renderChart()
+    const legend = screen.getByTestId('chart-legend')
+    expect(legend.getAttribute('aria-hidden')).toBe('true')
+    expect(legend.textContent).toBe('dotdash')
+    expect(legend.querySelectorAll('.morse-chart__mark--dot')).toHaveLength(1)
+    expect(legend.querySelectorAll('.morse-chart__mark--dash')).toHaveLength(1)
+    expect(legend.parentElement?.querySelector('h2')?.textContent).toBe('Morse chart')
+  })
+
   it('draws marks only in Calm mode too', () => {
     renderChart('', true)
     expect(screen.queryAllByTestId('chart-icon')).toHaveLength(0)

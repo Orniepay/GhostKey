@@ -370,6 +370,27 @@ Rules for every task below:
 - [x] 23. Final checkpoint - tests, lint, build
   - Run `npm test`, `npm run lint`, and `npm run build`. Ensure all pass with zero failing and zero skipped tests, ask the user if questions arise.
 
+- [x] 24. Master branch: hybrid of main and dev
+  - [x] 24.1 Live 1-switch hold
+    - Add `useHoldFrames` to `InputArea`: one redraw per animation frame while the `main` switch is held, reading the Clock only, stopped with a flag
+    - Tests: progress grows between frames while held; the icon turns into the ghost at the dash limit while still held; no frame is requested after release
+    - _Requirements: 3.1_
+  - [x] 24.2 Hold icon size and ghost glow
+    - `ICON_RENDER_PX` 192; art centered in the 260 px stage at `--hold-icon-size`; ghost glow from `--ghost-glow` and `--ghost-glow-soft`; the ring hides its fill while empty and draws a full ring solid, so no sliver or seam shows at the top
+    - _Requirements: 3.8, 7.2_
+  - [x] 24.3 Keys F, J, Space and the End letter switch
+    - `SWITCH_KEYS` and `SWITCH_KEY_LABELS` in `switch-key-mapping.ts`; Press_Button names and pills; pointer presses only work their own switch; tests and key arbitraries updated (K and L are now unmapped)
+    - _Requirements: 1.3, 1.4, 1.5, 1.6, 1.13, 1.14, 1.20_
+  - [x] 24.4 Hints without middle dots
+    - "Tap for a dot. Hold for a dash." in 1-switch; "F for dot, J for dash, Space ends the letter" in 2- and 3-switch, emoji in Halloween_Mode only
+    - _Requirements: 1.19_
+  - [x] 24.5 Morse chart legend
+    - _Requirements: 10.15_
+  - [x] 24.6 Mode button that flips between "Calm mode" and "Kiroween mode"
+    - _Requirements: 15.1, 15.2_
+  - [x] 24.7 Ghost tab icon
+    - _Requirements: 17.7_
+
 ## Notes
 
 - No task in this plan is optional. Property tests and unit tests are required, and each source file's tests live in the same parent task as the file (Requirements 19.1, 19.13).

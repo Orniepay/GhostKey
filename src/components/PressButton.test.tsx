@@ -16,12 +16,24 @@ function makeHandlers(): PointerHandlers {
 describe('PressButton', () => {
   it.each<[SwitchId, string]>([
     ['main', 'Switch, or Space key'],
-    ['dot', 'Dot switch, or J key'],
-    ['dash', 'Dash switch, or K key'],
-    ['next', 'Next switch, or L key'],
+    ['dot', 'Dot switch, or F key'],
+    ['dash', 'Dash switch, or J key'],
+    ['next', 'End letter switch, or Space key'],
   ])('is a real button named for %s', (switchId, name) => {
     render(<PressButton switchId={switchId} handlers={makeHandlers()} />)
     expect(screen.getByRole('button', { name })).toBeTruthy()
+  })
+
+  it.each<[SwitchId, string, string]>([
+    ['main', 'Hold', 'Space'],
+    ['dot', 'Dot', 'F'],
+    ['dash', 'Dash', 'J'],
+    ['next', 'End letter', 'Space'],
+  ])('shows the %s pill as a word and its key', (switchId, word, key) => {
+    render(<PressButton switchId={switchId} handlers={makeHandlers()} />)
+    const button = screen.getByRole('button')
+    expect(button.querySelector('.press-button__verb')?.textContent).toBe(word)
+    expect(button.querySelector('.press-button__key')?.textContent).toBe(key)
   })
 
   it('uses the press-button class that sets the 96 px minimum size', () => {

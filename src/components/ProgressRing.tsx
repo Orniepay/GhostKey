@@ -48,10 +48,12 @@ export function ProgressRing({ holdProgress, calm }: ProgressRingProps) {
         strokeWidth={STROKE_WIDTH}
         strokeLinecap="butt"
         pathLength={1}
-        strokeDasharray={1}
+        // A full ring is drawn solid, so no hairline seam shows at the top where the dash would meet itself.
+        strokeDasharray={fraction >= 1 ? undefined : 1}
         strokeDashoffset={1 - fraction}
         transform="rotate(-90 50 50)"
-        style={{ stroke: color, transition: 'none' }}
+        // An empty ring hides the fill, so no sliver shows at the top while nothing is held.
+        style={{ stroke: color, transition: 'none', visibility: fraction > 0 ? 'visible' : 'hidden' }}
       />
     </svg>
   )

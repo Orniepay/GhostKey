@@ -22,17 +22,21 @@ function setup(
   return { setCalmMode, setSwitchMode, dismissSaveFailed }
 }
 
-const calmButton = () => screen.getByRole('button', { name: 'Calm mode' })
+const modeButton = () => screen.getByRole('button', { name: /^Switch to (Calm|Kiroween) mode$/ })
 
 describe('SettingsPanel', () => {
-  it('names the calm toggle and reflects aria-pressed', () => {
+  it('shows "Calm mode" on the mode button in Kiroween mode', () => {
     setup({ calmMode: false })
-    expect(calmButton().getAttribute('aria-pressed')).toBe('false')
+    const button = screen.getByRole('button', { name: 'Switch to Calm mode' })
+    expect(button.textContent).toBe('Calm mode')
+    expect(button.getAttribute('aria-pressed')).toBeNull()
   })
 
-  it('shows aria-pressed true when calm mode is on', () => {
+  it('flips to "Kiroween mode" in Calm mode', () => {
     setup({ calmMode: true })
-    expect(calmButton().getAttribute('aria-pressed')).toBe('true')
+    const button = screen.getByRole('button', { name: 'Switch to Kiroween mode' })
+    expect(button.textContent).toBe('Kiroween mode')
+    expect(screen.queryByRole('button', { name: 'Switch to Calm mode' })).toBeNull()
   })
 
   it('offers three named modes with exactly one selected', () => {
@@ -48,7 +52,7 @@ describe('SettingsPanel', () => {
   it('does not activate any control with Space', () => {
     const { setCalmMode, setSwitchMode } = setup()
     const radio = screen.getByRole('radio', { name: '3-switch' })
-    for (const el of [calmButton(), radio]) {
+    for (const el of [modeButton(), radio]) {
       expect(fireEvent.keyDown(el, { key: ' ' })).toBe(false)
       expect(fireEvent.keyUp(el, { key: ' ' })).toBe(false)
     }
@@ -56,16 +60,16 @@ describe('SettingsPanel', () => {
     expect(setSwitchMode).not.toHaveBeenCalled()
   })
 
-  it('activates the calm toggle with Enter once', () => {
+  it('switches to Calm mode with Enter once', () => {
     const { setCalmMode } = setup({ calmMode: false })
-    fireEvent.keyDown(calmButton(), { key: 'Enter' })
+    fireEvent.keyDown(modeButton(), { key: 'Enter' })
     expect(setCalmMode).toHaveBeenCalledTimes(1)
     expect(setCalmMode).toHaveBeenCalledWith(true)
   })
 
-  it('activates the calm toggle with a click', () => {
+  it('switches back to Kiroween mode with a click', () => {
     const { setCalmMode } = setup({ calmMode: true })
-    fireEvent.click(calmButton())
+    fireEvent.click(modeButton())
     expect(setCalmMode).toHaveBeenCalledWith(false)
   })
 

@@ -40,9 +40,9 @@ None of the special codes is used by a supported character. Never add a characte
 - If the finished pattern matches no character or special code, show it as invalid right away and offer an autocorrect suggestion. Never silently drop a pattern.
 
 ## Input modes
-- **1-switch (core):** a press shorter than the user's dash limit is a dot; a press at or above it is a dash. A pause of at least the user's letter-gap limit ends the letter. Words end with the space code `..--`.
-- **2-switch:** one switch for dot, one for dash. Each switch adds its symbol once per press, when the press ends. A pause of at least the letter-gap limit ends the letter.
-- **3-switch:** dot switch, dash switch, and a next-letter switch that ends the letter. Each switch acts once per press, when the press ends. No letter timing is used.
+- **1-switch (core), Space key:** a press shorter than the user's dash limit is a dot; a press at or above it is a dash. A pause of at least the user's letter-gap limit ends the letter. Words end with the space code `..--`.
+- **2-switch:** one switch for dot (F key), one for dash (J key). Each switch adds its symbol once per press, when the press ends. A pause of at least the letter-gap limit ends the letter.
+- **3-switch:** dot switch (F), dash switch (J), and an "End letter" switch (Space) that ends the letter. Each switch acts once per press, when the press ends. No letter timing is used.
 - In every mode, holding a key does not repeat the symbol: a press counts once, no matter how long it is held.
 
 ## Timing

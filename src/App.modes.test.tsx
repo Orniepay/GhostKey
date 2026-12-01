@@ -145,7 +145,7 @@ describe('App mode changes', () => {
           let expected = 0
           for (const step of steps) {
             if (step.kind === 'calm') {
-              fireEvent.click(screen.getByRole('button', { name: 'Calm mode' }))
+              fireEvent.click(screen.getByRole('button', { name: /^Switch to (Calm|Kiroween) mode$/ }))
             } else {
               fireEvent.click(screen.getByRole('radio', { name: RADIO_NAME[step.mode] }))
               if (step.mode !== current) expected += 1
@@ -170,7 +170,7 @@ describe('App mode changes', () => {
     expect(modeChangeCount()).toBe(0)
     fireEvent.click(screen.getByRole('radio', { name: '2-switch' }))
     expect(modeChangeCount()).toBe(1)
-    fireEvent.click(screen.getByRole('button', { name: 'Calm mode' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Calm mode' }))
     expect(modeChangeCount()).toBe(1)
   })
 })

@@ -89,9 +89,22 @@ export function MorseChart({ pendingPattern, calm, matchMedia }: MorseChartProps
       data-filtering={pendingPattern === '' ? 'false' : 'true'}
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
     >
-      <h2 id={titleId} className="morse-chart__title">
-        Morse chart
-      </h2>
+      <div className="morse-chart__header">
+        <h2 id={titleId} className="morse-chart__title">
+          Morse chart
+        </h2>
+        {/* What the two marks mean. Screen readers already hear "dot" and "dash" in every entry. */}
+        <span className="morse-chart__legend" aria-hidden="true" data-testid="chart-legend">
+          <span className="morse-chart__legend-item">
+            <span className="morse-chart__mark morse-chart__mark--dot" />
+            dot
+          </span>
+          <span className="morse-chart__legend-item">
+            <span className="morse-chart__mark morse-chart__mark--dash" />
+            dash
+          </span>
+        </span>
+      </div>
       <div className="morse-chart__columns">
         {COLUMNS.map((column) => (
           <ul key={column.title} className="morse-chart__list">

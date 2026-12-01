@@ -122,7 +122,7 @@ describe('App appearance toggles', () => {
             let motion = false
             for (const op of ops) {
               if (op === 'calm') {
-                fireEvent.click(screen.getByRole('button', { name: 'Calm mode' }))
+                fireEvent.click(screen.getByRole('button', { name: /^Switch to (Calm|Kiroween) mode$/ }))
                 calm = !calm
               } else {
                 motion = !motion
@@ -146,7 +146,7 @@ describe('App appearance toggles', () => {
     enter('.')
     pressSymbols('-')
     const before = snapshot()
-    fireEvent.click(screen.getByRole('button', { name: 'Calm mode' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Calm mode' }))
     expect(snapshot()).toEqual(before)
     expect(before.message).toBe('E')
     expect(before.pendingSymbols).toBe('-')

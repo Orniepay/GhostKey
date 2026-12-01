@@ -8,13 +8,38 @@
   outline-offset: 3px;
 }
 
-.morse-chart__title {
+/* The title on the left, the dot and dash legend on the right. */
+.morse-chart__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   margin: 0 0 14px;
+}
+
+.morse-chart__title {
+  margin: 0;
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text);
+}
+
+.morse-chart__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.morse-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .morse-chart__columns {

@@ -66,6 +66,20 @@ describe('ProgressRing', () => {
     )
   })
 
+  it('hides the fill while the ring is empty, so no sliver shows at the top', () => {
+    const { rerender } = render(<ProgressRing holdProgress={0} calm={false} />)
+    expect(screen.getByTestId('progress-ring-fill').style.visibility).toBe('hidden')
+    rerender(<ProgressRing holdProgress={0.01} calm={false} />)
+    expect(screen.getByTestId('progress-ring-fill').style.visibility).toBe('visible')
+  })
+
+  it('draws a full ring solid, with no dash seam at the top', () => {
+    const { rerender } = render(<ProgressRing holdProgress={1} calm={false} />)
+    expect(screen.getByTestId('progress-ring-fill').getAttribute('stroke-dasharray')).toBeNull()
+    rerender(<ProgressRing holdProgress={0.99} calm={false} />)
+    expect(screen.getByTestId('progress-ring-fill').getAttribute('stroke-dasharray')).toBe('1')
+  })
+
   it('is hidden from screen readers', () => {
     render(<ProgressRing holdProgress={0.5} calm={false} />)
     expect(screen.getByTestId('progress-ring').getAttribute('aria-hidden')).toBe('true')

@@ -4,6 +4,10 @@ import './SettingsPanel.css'
 
 export const SAVE_FAILED_TEXT = 'This setting will not be remembered.'
 
+/** The two looks. The mode button always shows the one you would switch to. */
+export const CALM_MODE_LABEL = 'Calm mode'
+export const KIROWEEN_MODE_LABEL = 'Kiroween mode'
+
 export interface SettingsPanelProps {
   readonly calmMode: boolean
   readonly switchMode: SwitchMode
@@ -65,7 +69,30 @@ function MoonIcon() {
   )
 }
 
-/** Mode switch, Calm toggle and the "not remembered" message. It sits in the top bar. */
+/** A small pumpkin, shown on the button that switches back to Kiroween mode. */
+function PumpkinIcon() {
+  return (
+    <svg
+      className="settings-panel__icon"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M12 7c0-1.7.7-2.9 2.2-3.5" />
+      <path d="M12 7.2c-1.9-1.3-5.2-1.2-7 1.1-2.4 3-1.7 9 1.6 11 1.8 1.1 3.9 1 5.4-.1 1.5 1.1 3.6 1.2 5.4.1 3.3-2 4-8 1.6-11-1.8-2.3-5.1-2.4-7-1.1z" />
+      <path d="M12 7.2v12.6" />
+    </svg>
+  )
+}
+
+/** Mode switch, the Calm or Kiroween mode button, and the "not remembered" message. It sits in the top bar. */
 export function SettingsPanel({
   calmMode,
   switchMode,
@@ -78,6 +105,7 @@ export function SettingsPanel({
     0,
     MODE_OPTIONS.findIndex((option) => option.mode === switchMode),
   )
+  const otherMode = calmMode ? KIROWEEN_MODE_LABEL : CALM_MODE_LABEL
 
   return (
     <section className="settings-panel" aria-labelledby="settings-heading">
@@ -110,19 +138,17 @@ export function SettingsPanel({
           switch
         </span>
       </fieldset>
+      {/* The button names the look you would switch to, so it flips: Calm mode in Kiroween mode, Kiroween mode in Calm mode. */}
       <button
         type="button"
-        className="settings-panel__button toggle pill"
+        className="settings-panel__button mode-switch pill"
         data-magnetic
-        aria-pressed={calmMode}
+        aria-label={`Switch to ${otherMode}`}
         onClick={() => setCalmMode(!calmMode)}
         {...activateOnEnterOnly(() => setCalmMode(!calmMode))}
       >
-        <MoonIcon />
-        <span>Calm mode</span>
-        <span className="toggle__track" aria-hidden="true">
-          <span className="toggle__thumb" />
-        </span>
+        {calmMode ? <PumpkinIcon /> : <MoonIcon />}
+        <span>{otherMode}</span>
       </button>
       {saveFailed ? (
         <div className="settings-panel__message glass" role="alert">

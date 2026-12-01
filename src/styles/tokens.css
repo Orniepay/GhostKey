@@ -36,6 +36,8 @@
   --ghost-lilac: #B9A4FF;
   --ghost-white: #F6F3FF;
   --ghost: var(--ghost-white);
+  --ghost-glow: #CDB2EC;                     /* the light around the ghost in the hold icon */
+  --ghost-glow-soft: rgba(205, 178, 236, 0.32);
   --glow: var(--pumpkin);                    /* lit pumpkin, hold ring, lantern */
   --on-glow: #07060B;                        /* text on an amber background */
   --sos: #FF5A5F;
@@ -78,6 +80,8 @@
   --ghost-lilac: var(--text);
   --ghost-white: var(--bg);
   --ghost: var(--text);
+  --ghost-glow: var(--accent);  /* no ghost art and no glow in calm mode */
+  --ghost-glow-soft: transparent;
   --glow: var(--accent);    /* no glow in calm mode; any glow color use stays plain */
   --on-glow: var(--on-accent);
   --sos: #A4262C;

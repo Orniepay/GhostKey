@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import {
   computeHoldProgress,
   type DecodeResult,
@@ -10,6 +10,7 @@ import { HoldIcon } from '../../components/HoldIcon'
 import { MorseChart } from '../../components/MorseChart'
 import { PressButton } from '../../components/PressButton'
 import { TelegraphTape } from '../../components/TelegraphTape'
+import { SWITCH_KEY_LABELS } from '../../hooks/switch-key-mapping'
 import type { PointerHandlers } from '../../hooks/use-switch-controller'
 import type { MatchMediaFn } from '../../services/match-media-service'
 import './InputArea.css'
@@ -33,22 +34,52 @@ const SWITCHES_BY_MODE: Readonly<Record<SwitchMode, readonly SwitchId[]>> = {
   'three-switch': ['dot', 'dash', 'next'],
 }
 
-/** The one-line hint under the button. The pumpkin and ghost words are in the text, not only in emoji. */
+/** The hint under the 1-switch button. */
+export const ONE_SWITCH_HINT = 'Tap for a dot. Hold for a dash.'
+
+/**
+ * The one-line hint under the buttons. The parts are split with commas, never a middle dot,
+ * so nothing in the hint looks like a Morse dot. The pumpkin and ghost words are in the text, not only in emoji.
+ */
 function StageHint({ mode, calmMode }: { readonly mode: SwitchMode; readonly calmMode: boolean }) {
-  const dot = calmMode ? null : <span aria-hidden="true">🎃 </span>
-  const dash = calmMode ? null : <span aria-hidden="true">👻 </span>
   if (mode === 'one-switch') {
     return (
       <p className="hold-stage__hint" data-testid="stage-hint">
-        Tap for {dot}dot · Hold for {dash}dash
+        {ONE_SWITCH_HINT}
       </p>
     )
   }
+  const dot = calmMode ? null : <span aria-hidden="true">🎃 </span>
+  const dash = calmMode ? null : <span aria-hidden="true">👻 </span>
   return (
     <p className="hold-stage__hint" data-testid="stage-hint">
-      J for {dot}dot · K for {dash}dash{mode === 'three-switch' ? ' · L ends the letter' : ''}
+      {SWITCH_KEY_LABELS.dot} for {dot}dot, {SWITCH_KEY_LABELS.dash} for {dash}dash
+      {mode === 'three-switch' ? `, ${SWITCH_KEY_LABELS.next} ends the letter` : ''}
     </p>
   )
+}
+
+/**
+ * Draws a new frame on every animation frame while the 1-switch key is held, so the ring fills
+ * and the pumpkin turns into the ghost at the dash limit while the press is still going.
+ * The core input state does not change while time passes during a hold, so nothing else redraws.
+ * The loop only reads the clock; it never sends input. It stops with a flag (no cancelAnimationFrame).
+ */
+function useHoldFrames(active: boolean): void {
+  const [, setFrame] = useState(0)
+  useEffect(() => {
+    if (!active || typeof requestAnimationFrame !== 'function') return undefined
+    let stopped = false
+    const tick = (): void => {
+      if (stopped) return
+      setFrame((n) => (n + 1) % 1_000_000)
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+    return () => {
+      stopped = true
+    }
+  }, [active])
 }
 
 function reveal(index: number): CSSProperties {
@@ -68,6 +99,7 @@ export function InputArea({
   const switches = SWITCHES_BY_MODE[mode]
   const held = inputState.heldSwitches
   const mainStart = held.get('main')
+  useHoldFrames(mode === 'one-switch' && mainStart !== undefined)
 
   // One-switch mode takes progress from the core. The other modes have no hold limit.
   const progress =

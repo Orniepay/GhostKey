@@ -107,24 +107,39 @@ describe('useSwitchController', () => {
     expect(result.current.inputState.pendingPattern).toBe('-')
   })
 
-  it('maps J and K in two-switch mode, and L only in three-switch mode', () => {
+  it('maps F and J in two-switch mode, and Space only in three-switch mode', () => {
     const two = setup('two-switch')
-    key('keydown', { key: 'J' })
+    key('keydown', { key: 'F' })
     clock.advance(100)
-    key('keyup', { key: 'J' })
-    key('keydown', { key: 'k' })
+    key('keyup', { key: 'F' })
+    key('keydown', { key: 'j' })
     clock.advance(100)
-    key('keyup', { key: 'k' })
+    key('keyup', { key: 'j' })
     expect(two.result.current.inputState.pendingPattern).toBe('.-')
     const before = results.length
-    const l = key('keydown', { key: 'l' })
+    const space = key('keydown', { key: ' ' })
     expect(results).toHaveLength(before)
-    expect(l.defaultPrevented).toBe(false)
+    expect(space.defaultPrevented).toBe(false)
     two.unmount()
 
     const three = setup('three-switch')
-    key('keydown', { key: 'L' })
+    expect(key('keydown', { key: ' ' }).defaultPrevented).toBe(true)
     expect(three.result.current.heldSwitches.has('next')).toBe(true)
+  })
+
+  it('ends the letter with Space in three-switch mode', () => {
+    const { result } = setup('three-switch')
+    key('keydown', { key: 'f' })
+    clock.advance(100)
+    key('keyup', { key: 'f' })
+    key('keydown', { key: 'j' })
+    clock.advance(100)
+    key('keyup', { key: 'j' })
+    key('keydown', { key: ' ' })
+    clock.advance(100)
+    key('keyup', { key: ' ' })
+    expect(results.at(-1)?.finishedPattern).toBe('.-')
+    expect(result.current.inputState.pendingPattern).toBe('')
   })
 
   it('ignores repeats but still calls preventDefault', () => {
@@ -156,8 +171,8 @@ describe('useSwitchController', () => {
 
   it('blur sends one release per held switch', () => {
     const { result } = setup('three-switch')
+    key('keydown', { key: 'f' })
     key('keydown', { key: 'j' })
-    key('keydown', { key: 'k' })
     const before = results.length
     act(() => {
       window.dispatchEvent(new Event('blur'))
@@ -248,7 +263,7 @@ describe('useSwitchController', () => {
 
   it('releases held switches, then sends one mode-change', () => {
     const { result, rerender } = setup('two-switch')
-    key('keydown', { key: 'j' })
+    key('keydown', { key: 'f' })
     const before = results.length
     rerender({ mode: 'three-switch' })
     const added = results.slice(before)
@@ -304,7 +319,7 @@ describe('useSwitchController', () => {
           results = []
           const { result, unmount } = setup(mode)
           // Build a non-empty state first: one finished dot press.
-          const startKey = mode === 'one-switch' ? ' ' : 'j'
+          const startKey = mode === 'one-switch' ? ' ' : 'f'
           key('keydown', { key: startKey })
           clock.advance(100)
           key('keyup', { key: startKey })

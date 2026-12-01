@@ -144,12 +144,20 @@ describe('keyboard only: typing', () => {
     expect(messageText()).toBe('E ')
   })
 
-  it('types with the J and K keys in 2-switch mode', () => {
+  it('types with the F and J keys in 2-switch mode', () => {
     renderApp({ stored: { switchMode: 'two-switch' } })
+    pressKey('f', 100)
     pressKey('j', 100)
-    pressKey('k', 100)
     clock.advance(3000)
     flushFrame()
+    expect(messageText()).toBe('A')
+  })
+
+  it('types with F and J and ends the letter with Space in 3-switch mode', () => {
+    renderApp({ stored: { switchMode: 'three-switch' } })
+    pressKey('f', 100)
+    pressKey('j', 100)
+    pressKey(' ', 100)
     expect(messageText()).toBe('A')
   })
 })
@@ -231,7 +239,7 @@ describe('keyboard only: settings', () => {
   it('turns on Calm mode with Enter and saves it', () => {
     const { storage } = renderApp()
     enter('.')
-    activateWithEnter(screen.getByRole('button', { name: 'Calm mode' }))
+    activateWithEnter(screen.getByRole('button', { name: 'Switch to Calm mode' }))
     expect(document.documentElement.getAttribute('data-theme')).toBe('calm')
     expect(messageText()).toBe('E')
     expect(storage.snapshot()[SETTINGS_STORAGE_KEY]).toContain('"calmMode":true')
