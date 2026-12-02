@@ -1,5 +1,6 @@
 import type { CSSProperties, KeyboardEvent } from 'react'
 import type { SwitchMode } from '../../core/morse'
+import pumpkinBody from '../../assets/icons/pumpkin-body.png'
 import './SettingsPanel.css'
 
 export const SAVE_FAILED_TEXT = 'This setting will not be remembered.'
@@ -69,27 +70,9 @@ function MoonIcon() {
   )
 }
 
-/** A small pumpkin, shown on the button that switches back to Kiroween mode. */
+/** Person 3's painted pumpkin, shown on the button that switches back to Kiroween mode. */
 function PumpkinIcon() {
-  return (
-    <svg
-      className="settings-panel__icon"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M12 7c0-1.7.7-2.9 2.2-3.5" />
-      <path d="M12 7.2c-1.9-1.3-5.2-1.2-7 1.1-2.4 3-1.7 9 1.6 11 1.8 1.1 3.9 1 5.4-.1 1.5 1.1 3.6 1.2 5.4.1 3.3-2 4-8 1.6-11-1.8-2.3-5.1-2.4-7-1.1z" />
-      <path d="M12 7.2v12.6" />
-    </svg>
-  )
+  return <img className="settings-panel__art" src={pumpkinBody} alt="" aria-hidden="true" data-testid="kiroween-icon" />
 }
 
 /** Mode switch, the Calm or Kiroween mode button, and the "not remembered" message. It sits in the top bar. */

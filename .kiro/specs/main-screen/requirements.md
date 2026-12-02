@@ -334,7 +334,7 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 
 #### Acceptance Criteria
 
-1. THE Settings_Panel SHALL provide a mode button that names the look it switches to: it shows "Calm mode" (with a moon icon) while Halloween_Mode is on, and "Kiroween mode" (with a pumpkin icon) while Calm_Mode is on. Its accessible name SHALL be "Switch to Calm mode" or "Switch to Kiroween mode", and it SHALL NOT use `aria-pressed`, because its label flips. (Kiroween mode is the name the screen uses for Halloween_Mode.) THE Settings_Panel SHALL also provide a choice of exactly three options: 1-switch, 2-switch, and 3-switch mode, each with an accessible name, where exactly one option is selected at any time.
+1. THE Settings_Panel SHALL provide a mode button that names the look it switches to: it shows "Calm mode" (with a moon icon) while Halloween_Mode is on, and "Kiroween mode" (with Person 3's painted pumpkin, `pumpkin-body.png`) while Calm_Mode is on. Its accessible name SHALL be "Switch to Calm mode" or "Switch to Kiroween mode", and it SHALL NOT use `aria-pressed`, because its label flips. (Kiroween mode is the name the screen uses for Halloween_Mode.) THE Settings_Panel SHALL also provide a choice of exactly three options: 1-switch, 2-switch, and 3-switch mode, each with an accessible name, where exactly one option is selected at any time.
 2. WHEN the mode button is activated, THE Main_Screen SHALL change between Halloween_Mode and Calm_Mode within 100 ms, without a page reload, and SHALL keep the current message text, telegraph tape, and entered presses unchanged.
 3. WHEN a Switch_Mode is chosen, THE Main_Screen SHALL change to that mode within 100 ms, without a page reload, and THE Switch_Controller SHALL send exactly one `mode-change` event that names the chosen mode. IF the chosen mode is already the active mode, THEN THE Switch_Controller SHALL NOT send a `mode-change` event.
 4. WHEN a setting changes, THE Settings_Store SHALL save the complete Saved_Settings to `localStorage` within 100 ms.
@@ -386,6 +386,7 @@ Eight decisions are made in this document. The user has accepted all eight as wr
 5. THE Main_Screen SHALL NOT display any Starter_Content text. This includes "Get started", "Edit src/App.tsx and save to test HMR", "count is", "Click on the Vite and React logos to learn more", and any click counter button.
 6. WHEN the Starter_Content removal is complete, THE project SHALL pass `npm run build`, `npm run lint`, and `npm test` with zero errors, so that no deleted file is still imported.
 7. THE browser tab icon `public/favicon.svg` SHALL be the Ghost Key ghost (a white ghost with a dot and a dash for a mouth), not the Vite logo.
+8. THE top bar SHALL show Person 3's painted ghost (`ghost-body.png` with `ghost-face.svg` on top) as the brand mark next to the "Ghost Key" title, hidden from screen readers, and SHALL NOT draw a flat inline ghost.
 
 ### Requirement 18: Code organization
 

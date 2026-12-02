@@ -39,6 +39,23 @@ describe('SettingsPanel', () => {
     expect(screen.queryByRole('button', { name: 'Switch to Calm mode' })).toBeNull()
   })
 
+  it("shows Person 3's painted pumpkin on the Kiroween mode button", () => {
+    setup({ calmMode: true })
+    const button = screen.getByRole('button', { name: 'Switch to Kiroween mode' })
+    const icon = screen.getByTestId('kiroween-icon')
+    expect(button.contains(icon)).toBe(true)
+    expect(icon.tagName).toBe('IMG')
+    expect(icon.getAttribute('src')).toContain('pumpkin-body')
+    expect(icon.getAttribute('alt')).toBe('')
+  })
+
+  it('shows the moon, not the pumpkin, on the Calm mode button', () => {
+    setup({ calmMode: false })
+    const button = screen.getByRole('button', { name: 'Switch to Calm mode' })
+    expect(button.querySelector('svg')).not.toBeNull()
+    expect(screen.queryByTestId('kiroween-icon')).toBeNull()
+  })
+
   it('offers three named modes with exactly one selected', () => {
     setup({ switchMode: 'two-switch' })
     const radios = screen.getAllByRole('radio') as HTMLInputElement[]

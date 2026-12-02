@@ -1,19 +1,20 @@
 import type { CSSProperties } from 'react'
+import ghostBody from '../assets/icons/ghost-body.png'
+import ghostFace from '../assets/icons/ghost-face.svg'
 import './Brand.css'
 
 export const BRAND_NAME = 'Ghost Key'
 
-/** Tiny inline ghost, drawn with currentColor-free CSS classes so colors stay in tokens.css. */
-function GhostIcon() {
+/**
+ * Person 3's painted ghost in a small badge, as on the dev branch: the body PNG with the face SVG on top.
+ * Both files share one canvas, so the two layers line up exactly.
+ */
+function BrandMark() {
   return (
-    <svg className="brand__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path
-        className="brand__ghost-body"
-        d="M12 2.5c-4.1 0-7 3-7 7.2V20c0 .8.9 1.2 1.5.7l1.6-1.4 1.7 1.6c.4.4 1 .4 1.4 0L12 19.3l1.8 1.6c.4.4 1 .4 1.4 0l1.7-1.6 1.6 1.4c.6.5 1.5.1 1.5-.7V9.7c0-4.2-2.9-7.2-7-7.2z"
-      />
-      <circle className="brand__ghost-eye" cx="9.3" cy="10.2" r="1.3" />
-      <circle className="brand__ghost-eye" cx="14.7" cy="10.2" r="1.3" />
-    </svg>
+    <span className="brand__mark" aria-hidden="true" data-testid="brand-mark">
+      <img className="brand__mark-layer" src={ghostBody} alt="" />
+      <img className="brand__mark-layer" src={ghostFace} alt="" />
+    </span>
   )
 }
 
@@ -21,7 +22,7 @@ function GhostIcon() {
 export function Brand() {
   return (
     <div className="brand">
-      <GhostIcon />
+      <BrandMark />
       <h1
         className="app__title brand__title"
         aria-label={BRAND_NAME}

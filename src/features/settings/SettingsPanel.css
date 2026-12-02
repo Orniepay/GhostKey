@@ -97,6 +97,14 @@
   color: var(--ghost-lilac);
 }
 
+/* Person 3's painted pumpkin on the Kiroween mode button. The PNG has a margin around the pumpkin, so it is drawn a little larger than the moon. */
+.settings-panel__art {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: -3px 0;
+}
+
 /* "This setting will not be remembered" floats under the bar. */
 .settings-panel .settings-panel__message {
   position: absolute;

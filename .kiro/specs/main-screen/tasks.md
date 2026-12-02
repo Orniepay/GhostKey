@@ -387,9 +387,13 @@ Rules for every task below:
   - [x] 24.5 Morse chart legend
     - _Requirements: 10.15_
   - [x] 24.6 Mode button that flips between "Calm mode" and "Kiroween mode"
+    - The Kiroween mode button shows Person 3's painted pumpkin; the Calm mode button shows the moon
     - _Requirements: 15.1, 15.2_
   - [x] 24.7 Ghost tab icon
     - _Requirements: 17.7_
+  - [x] 24.8 Painted ghost brand mark
+    - `Brand` shows `ghost-body.png` with `ghost-face.svg` on top in a 40 px badge, as on the dev branch; tests in `Brand.test.tsx`
+    - _Requirements: 17.8_
 
 ## Notes
 
