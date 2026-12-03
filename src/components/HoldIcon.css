@@ -56,17 +56,19 @@
   filter: drop-shadow(0 0 14px var(--ghost-glow)) drop-shadow(0 0 34px var(--ghost-glow-soft));
 }
 
+/* The halo and wings fade out when the press ends or becomes a dash. Only their opacity changes. */
 .hold-icon__angel {
+  transition: opacity var(--hold-fade-ms, 250ms);
+}
+
+/* A new press shows them at once, so the first frame is never faint. */
+.hold-icon__angel--shown {
   transition: none;
 }
 
-.hold-icon__angel--held {
-  transition: transform 0ms, opacity var(--hold-fade-ms, 250ms);
-}
-
-/* After release the piece slides back, stays visible, then disappears. */
-.hold-icon__angel--idle {
-  transition: transform var(--hold-fade-ms, 250ms), opacity 0ms linear var(--hold-fade-ms, 250ms);
+/* The frames swap at once, with no fade between them. */
+.hold-icon__frame {
+  transition: none;
 }
 
 .hold-icon__placeholder {

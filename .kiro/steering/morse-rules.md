@@ -46,7 +46,7 @@ None of the special codes is used by a supported character. Never add a characte
 - In every mode, holding a key does not repeat the symbol: a press counts once, no matter how long it is held.
 
 ## Timing
-- Default dash limit: a press of 400 ms or more is a dash.
+- Default dash limit: a press of 800 ms or more is a dash. It is long enough that a slow tap still counts as a dot, and it is also how long the 1-switch hold animation takes.
 - Default letter-gap limit: a pause of 1,500 ms or more ends the letter.
 - Minimum press: a press shorter than 30 ms (adjustable) is ignored in every mode, so twitches and switch bounce add nothing.
 - These defaults are only used until calibration measures the user's own short press, long press, and pause.

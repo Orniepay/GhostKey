@@ -132,9 +132,9 @@ describe('one-switch handling', () => {
   const tick = (atMs: number): InputEvent => ({ kind: 'time-passed', atMs });
   const fresh = (): InputState => createInitialInputState('one-switch');
 
-  it('399 ms is a dot and 400 ms is a dash', () => {
-    expect(run(fresh(), [start(1000), end(1399)]).state.pendingPattern).toBe('.');
-    expect(run(fresh(), [start(1000), end(1400)]).state.pendingPattern).toBe('-');
+  it('799 ms is a dot and 800 ms is a dash', () => {
+    expect(run(fresh(), [start(1000), end(1799)]).state.pendingPattern).toBe('.');
+    expect(run(fresh(), [start(1000), end(1800)]).state.pendingPattern).toBe('-');
   });
 
   it('29 ms is ignored and 30 ms counts', () => {
@@ -413,8 +413,10 @@ describe('three-switch handling', () => {
 });
 
 describe('one-switch adaptive timing', () => {
+  // A user calibrated at 400 ms, whatever the factory default is.
   const calibrated = (overrides: Partial<InputState> = {}): InputState => ({
     ...createInitialInputState('one-switch'),
+    timingSettings: { ...DEFAULT_TIMING_SETTINGS, dashLimitMs: 400 },
     calibratedFlag: true,
     calibratedDashLimitMs: 400,
     recentPresses: { taps: [100, 100, 100], holds: [800, 800, 800] },
@@ -1918,6 +1920,8 @@ describe('immutability and determinism properties', () => {
 describe('decodePattern integration', () => {
   // Validates: Requirement 10.5
   const GAP_MS = DEFAULT_TIMING_SETTINGS.letterGapMs;
+  /** A press 100 ms past the default dash limit: a dash. */
+  const LONG_PRESS_MS = DEFAULT_TIMING_SETTINGS.dashLimitMs + 100;
 
   function finishedPatterns(mode: SwitchMode, events: readonly InputEvent[]): string[] {
     let state = createInitialInputState(mode);
@@ -1940,10 +1944,11 @@ describe('decodePattern integration', () => {
   const expectedA = { kind: 'character', character: 'A' } as const;
 
   it('1-switch: short then long press, then a letter gap, decodes as A', () => {
+    const longEnd = 200 + LONG_PRESS_MS;
     const finished = finishedPatterns('one-switch', [
       ...press('main', 0, 100),
-      ...press('main', 200, 700),
-      { kind: 'time-passed', atMs: 700 + GAP_MS },
+      ...press('main', 200, longEnd),
+      { kind: 'time-passed', atMs: longEnd + GAP_MS },
     ]);
     expect(finished).toEqual(['.-']);
     const decoded = decodePattern(finished[0] ?? '');
@@ -1979,12 +1984,12 @@ describe('decodePattern integration', () => {
   const undoPattern = SPECIAL_CODE_TABLE.get('undo');
 
   it('1-switch: four long presses decode as the undo action', () => {
+    // Four presses of LONG_PRESS_MS, 100 ms apart.
+    const starts = [0, 1, 2, 3].map((i) => i * (LONG_PRESS_MS + 100));
+    const lastEnd = (starts[3] ?? 0) + LONG_PRESS_MS;
     const finished = finishedPatterns('one-switch', [
-      ...press('main', 0, 500),
-      ...press('main', 600, 1100),
-      ...press('main', 1200, 1700),
-      ...press('main', 1800, 2300),
-      { kind: 'time-passed', atMs: 2300 + GAP_MS },
+      ...starts.flatMap((s) => press('main', s, s + LONG_PRESS_MS)),
+      { kind: 'time-passed', atMs: lastEnd + GAP_MS },
     ]);
     expect(finished).toEqual(['----']);
     const decoded = decodePattern(finished[0] ?? '');

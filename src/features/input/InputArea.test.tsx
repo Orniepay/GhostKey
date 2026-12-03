@@ -170,10 +170,11 @@ describe('InputArea hold redraw', () => {
     const frames: FrameRequestCallback[] = []
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
     const clock = createFakeClock(1000)
-    renderHeld(heldState(1000), clock)
+    const state = heldState(1000)
+    renderHeld(state, clock)
     const icon = () => screen.getByTestId('hold-icon').getAttribute('data-icon')
     expect(icon()).toBe('pumpkin')
-    clock.advance(400)
+    clock.advance(state.timingSettings.dashLimitMs)
     act(() => {
       for (const callback of frames.splice(0)) callback(0)
     })

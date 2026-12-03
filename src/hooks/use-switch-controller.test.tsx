@@ -9,7 +9,12 @@ import {
   switchMode,
   unmappedKey,
 } from '../test-support/main-screen-arbitraries'
-import { EMPTY_EDITING_STATE, type PipelineResult, type SwitchMode } from '../core/morse'
+import {
+  DEFAULT_TIMING_SETTINGS,
+  EMPTY_EDITING_STATE,
+  type PipelineResult,
+  type SwitchMode,
+} from '../core/morse'
 import { createFakeClock, type FakeClock } from '../test-support/fakes'
 import { useSwitchController } from './use-switch-controller'
 
@@ -102,7 +107,7 @@ describe('useSwitchController', () => {
   it('a long press is a dash', () => {
     const { result } = setup()
     key('keydown', { key: ' ' })
-    clock.advance(600)
+    clock.advance(DEFAULT_TIMING_SETTINGS.dashLimitMs + 100)
     key('keyup', { key: ' ' })
     expect(result.current.inputState.pendingPattern).toBe('-')
   })

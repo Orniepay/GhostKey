@@ -25,9 +25,16 @@ const KEPT_ASSETS = [
   'src/assets/icons/calm-dot.svg',
   'src/assets/icons/ghost-body.png',
   'src/assets/icons/ghost-face.svg',
+  'src/assets/icons/halo-bottom.svg',
+  'src/assets/icons/halo-default.svg',
+  'src/assets/icons/halo-middle.svg',
+  'src/assets/icons/halo-top.svg',
   'src/assets/icons/pumpkin-body.png',
   'src/assets/icons/pumpkin-face-lit.svg',
   'src/assets/icons/pumpkin-halo-wings-top.svg',
+  'src/assets/icons/wing-bottom.svg',
+  'src/assets/icons/wing-middle.svg',
+  'src/assets/icons/wing-top.svg',
   'src/assets/scenes/halloween-background.png',
 ]
 

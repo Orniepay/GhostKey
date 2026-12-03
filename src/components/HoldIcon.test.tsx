@@ -171,17 +171,127 @@ describe('HoldIcon pumpkin, ghost, and glow', () => {
   })
 })
 
+/** Test ids of the halo and wings files drawn at opacity 1 in the Angel_Piece, in drawing order. */
+function shownAngelArt(): string[] {
+  return [...screen.getByTestId('angel-piece').querySelectorAll('image')]
+    .filter((image) => image.style.opacity === '1')
+    .map((image) => image.getAttribute('data-testid') ?? '')
+}
+
+/** Opacity of every halo and wings file in the Angel_Piece, by test id. */
+function angelArtOpacities(): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const image of screen.getByTestId('angel-piece').querySelectorAll('image')) {
+    out[image.getAttribute('data-testid') ?? ''] = Number(image.style.opacity)
+  }
+  return out
+}
+
 describe('HoldIcon Angel_Piece', () => {
   it.each([
-    [0, '0'],
-    [0.5, '0.5'],
-    [1, '1'],
-  ])('offset at progress %s is %s, and opacity is 1 below 1', (progress, offset) => {
+    [0, '0', 'halo-default', 'wings-middle'],
+    [0.12, '0', 'halo-default', 'wings-middle'],
+    [0.375, '1', 'halo-top', 'wings-top'],
+    [0.625, '2', 'halo-middle', 'wings-middle'],
+    [0.875, '3', 'halo-bottom', 'wings-bottom'],
+    [0.99, '3', 'halo-bottom', 'wings-bottom'],
+  ])('at progress %s shows frame %s (%s and %s) alone at full opacity', (progress, frame, halo, wings) => {
     render(<HoldIcon {...held({ holdProgress: progress })} />)
     const icon = screen.getByTestId('hold-icon')
-    expect(icon.dataset.angelOffset).toBe(offset)
-    expect(icon.dataset.angelOpacity).toBe(progress < 1 ? '1' : '0')
-    expect(screen.getByTestId('angel-piece').style.transform).toContain('translateY(')
+    expect(icon.dataset.angelFrame).toBe(frame)
+    expect(icon.dataset.angelOpacity).toBe('1')
+    expect(screen.getByTestId('angel-piece').style.opacity).toBe('1')
+    expect(shownAngelArt()).toEqual([halo, wings])
+  })
+
+  it.each([
+    [0.25, ['halo-default', 'halo-top'], ['wings-middle', 'wings-top']],
+    [0.5, ['halo-top', 'halo-middle'], ['wings-top', 'wings-middle']],
+    [0.75, ['halo-middle', 'halo-bottom'], ['wings-middle', 'wings-bottom']],
+  ])('at the boundary %s fades half way between two frames', (progress, halos, wings) => {
+    render(<HoldIcon {...held({ holdProgress: progress })} />)
+    const opacity = angelArtOpacities()
+    for (const [id, value] of Object.entries(opacity)) {
+      expect(value, id).toBe([...halos, ...wings].includes(id) ? 0.5 : 0)
+    }
+  })
+
+  it('keeps the halo and the wings at a total opacity of 1 at every progress below 1', () => {
+    for (let i = 0; i < 100; i += 1) {
+      const { unmount } = render(<HoldIcon {...held({ holdProgress: i / 100 })} />)
+      const opacity = angelArtOpacities()
+      const sum = (prefix: string) =>
+        Object.entries(opacity)
+          .filter(([id]) => id.startsWith(prefix))
+          .reduce((total, [, value]) => total + value, 0)
+      expect(sum('halo-')).toBeCloseTo(1, 9)
+      expect(sum('wings-')).toBeCloseTo(1, 9)
+      unmount()
+    }
+  })
+
+  it('keeps the halo at the bottom and fades it out when the press becomes a dash', () => {
+    render(<HoldIcon {...held({ holdProgress: 1, isDash: true })} />)
+    const icon = screen.getByTestId('hold-icon')
+    expect(icon.dataset.angelFrame).toBe('3')
+    expect(icon.dataset.angelOpacity).toBe('0')
+    expect(screen.getByTestId('angel-piece').style.opacity).toBe('0')
+    expect(screen.getByTestId('angel-piece').getAttribute('class')).not.toContain('hold-icon__angel--shown')
+    expect(shownAngelArt()).toEqual(['halo-bottom', 'wings-bottom'])
+  })
+
+  it('keeps the bottom frame while the ghost shows after a dash release, then goes back to the start', () => {
+    const { rerender } = render(<HoldIcon {...held({ holdProgress: 1, isDash: true })} />)
+    rerender(<HoldIcon {...idle} />)
+    expect(opacityOf('ghost-layer')).toBe('1')
+    expect(screen.getByTestId('hold-icon').dataset.angelFrame).toBe('3')
+    act(() => {
+      vi.advanceTimersByTime(500)
+    })
+    expect(opacityOf('ghost-layer')).toBe('0')
+    expect(screen.getByTestId('hold-icon').dataset.angelFrame).toBe('0')
+  })
+
+  it('goes back to the start frame and fades out after an early release', () => {
+    const { rerender } = render(<HoldIcon {...held({ holdProgress: 0.6 })} />)
+    expect(screen.getByTestId('angel-piece').getAttribute('class')).toContain('hold-icon__angel--shown')
+    rerender(<HoldIcon {...idle} />)
+    const piece = screen.getByTestId('angel-piece')
+    expect(screen.getByTestId('hold-icon').dataset.angelFrame).toBe('0')
+    expect(screen.getByTestId('hold-icon').dataset.angelOpacity).toBe('0')
+    expect(piece.style.opacity).toBe('0')
+    expect(piece.getAttribute('class')).not.toContain('hold-icon__angel--shown')
+  })
+
+  it('shows the start frame at once when a new press starts during the fade-out', () => {
+    const { rerender } = render(<HoldIcon {...held({ holdProgress: 0.8 })} />)
+    rerender(<HoldIcon {...idle} />)
+    rerender(<HoldIcon {...held({ holdProgress: 0 })} />)
+    expect(screen.getByTestId('hold-icon').dataset.angelFrame).toBe('0')
+    expect(screen.getByTestId('angel-piece').style.opacity).toBe('1')
+    expect(screen.getByTestId('angel-piece').getAttribute('class')).toContain('hold-icon__angel--shown')
+  })
+
+  it('draws every halo and wings file once, on the pumpkin canvas, with no transform', () => {
+    render(<HoldIcon {...held({ holdProgress: 0.3 })} />)
+    const images = [...screen.getByTestId('angel-piece').querySelectorAll('image')]
+    expect(images.map((image) => image.getAttribute('data-testid'))).toEqual([
+      'halo-default',
+      'halo-top',
+      'halo-middle',
+      'halo-bottom',
+      'wings-top',
+      'wings-middle',
+      'wings-bottom',
+    ])
+    expect(new Set(images.map((image) => image.getAttribute('href'))).size).toBe(7)
+    for (const image of images) {
+      expect(image.getAttribute('x')).toBe('0')
+      expect(image.getAttribute('y')).toBe('0')
+      expect(image.getAttribute('width')).toBe('256')
+      expect(image.getAttribute('height')).toBe('256')
+    }
+    expect(screen.getByTestId('angel-piece').style.transform).toBe('')
   })
 
   it('is hidden from screen readers', () => {
@@ -201,18 +311,34 @@ describe('HoldIcon Angel_Piece', () => {
     expect(screen.getByTestId('hold-icon').dataset.angelOpacity).toBe('0')
   })
 
-  it('has one ANGEL_PIECE_PATH naming the file, and a PLACEHOLDER(design) comment in the source', () => {
-    expect(source).toContain('// PLACEHOLDER(design): replace with pumpkin-halo-wings-top.svg')
-    expect(source.match(/const ANGEL_PIECE_PATH/g)).toHaveLength(1)
-    expect(source.match(/pumpkin-halo-wings-top\.svg/g)?.length).toBeGreaterThanOrEqual(1)
+  it('names the frames in one ANGEL_FRAMES table, each art file once, with a PLACEHOLDER(design) comment', () => {
+    expect(source).toContain('// PLACEHOLDER(design):')
+    expect(source.match(/const ANGEL_FRAMES\b/g)).toHaveLength(1)
+    for (const file of [
+      'halo-default.svg',
+      'halo-top.svg',
+      'halo-middle.svg',
+      'halo-bottom.svg',
+      'wing-top.svg',
+      'wing-middle.svg',
+      'wing-bottom.svg',
+    ]) {
+      expect(source.split(`'../assets/icons/${file}'`).length - 1, file).toBe(1)
+    }
+    expect(source).not.toContain('pumpkin-halo-wings-top.svg')
   })
 
-  it('shows the placeholder shape when the Angel_Piece file fails to load', () => {
-    render(<HoldIcon {...held({ holdProgress: 0.2 })} />)
-    fireEvent.error(screen.getByTestId('angel-piece-image'))
-    expect(screen.getByTestId('angel-piece-placeholder')).toBeTruthy()
-    expect(screen.getByTestId('pumpkin-body')).toBeTruthy()
-  })
+  it.each(['halo-top', 'wings-bottom'])(
+    'shows the placeholder shape when the %s file fails to load',
+    (testId) => {
+      render(<HoldIcon {...held({ holdProgress: 0.2 })} />)
+      fireEvent.error(screen.getByTestId(testId))
+      expect(screen.getByTestId('angel-piece-placeholder')).toBeTruthy()
+      expect(screen.queryByTestId('halo-default')).toBeNull()
+      expect(screen.getByTestId('pumpkin-body')).toBeTruthy()
+      expect(screen.queryByTestId('hold-icon-missing')).toBeNull()
+    },
+  )
 
   it('only reads from src/assets and never writes to it', () => {
     expect(source).not.toMatch(/writeFile|appendFile|unlink/)

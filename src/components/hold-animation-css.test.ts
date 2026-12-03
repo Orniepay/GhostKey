@@ -186,6 +186,14 @@ describe('hold animation CSS', () => {
     }
   })
 
+  it('shows the Angel_Piece at once, swaps its frames at once, and fades it out over the hold fade time', () => {
+    const hold = cssSources.find((s) => s.name === 'HoldIcon.css')?.css ?? ''
+    const body = (header: RegExp): string[] => atRuleBlocks(hold, header).map((b) => b.trim())
+    expect(body(/\n\.hold-icon__angel\s*\{/)).toEqual(['transition: opacity var(--hold-fade-ms, 250ms);'])
+    expect(body(/\n\.hold-icon__angel--shown\s*\{/)).toEqual(['transition: none;'])
+    expect(body(/\n\.hold-icon__frame\s*\{/)).toEqual(['transition: none;'])
+  })
+
   it('sets every hold fade duration to 0 ms in Calm mode and with reduced motion', () => {
     const source = tsxSources.find((s) => s.name === 'HoldIcon.tsx')?.source ?? ''
     expect(source).toMatch(/const motionOff = reducedMotion \|\| calmMode/)

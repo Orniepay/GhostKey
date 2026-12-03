@@ -56,7 +56,9 @@ Person 3's icon colors: pumpkin #C2610A, #892402, #A23B04; mouth #BA5A33; outlin
   - `ghost-body.png`: the ghost with no face.
   - `ghost-face.svg`: the ghost's dark eyes and mouth, on the same canvas size as the ghost PNG.
   - `calm-dot.svg` and `calm-dash.svg`: a plain circle and a rounded bar for calm mode.
-  - `pumpkin-halo-wings-top.svg`: the angel halo and wings as one piece, drawn at its start position above the pumpkin's head. Code slides it down over the pumpkin while the switch is held. `pumpkin-halo-wings-middle.svg` and `pumpkin-halo-wings-bottom.svg` (planned) show the same piece at the middle and bottom positions, for a later animation upgrade.
+  - The angel halo, at four positions: `halo-default.svg` (small, above the pumpkin's head), `halo-top.svg` (around the top), `halo-middle.svg` (around the middle), and `halo-bottom.svg` (around the bottom). The middle and bottom files only have the front half of the ring, so the back half looks hidden behind the pumpkin.
+  - The angel wings, in three poses: `wing-top.svg` (raised), `wing-middle.svg` (level), and `wing-bottom.svg` (lowered).
+  - `pumpkin-halo-wings-top.svg`: the older halo and wings as one piece. It is kept but no longer drawn.
 - Each icon is a React component that draws one SVG with two layers at the same width and height, so they line up exactly:
   - **Body:** the PNG, placed with an `<image>` element. Never auto-trace or convert the PNG to vector shapes; that loses detail.
   - **Face:** the face SVG file, placed with a second `<image>` element on top.
@@ -72,7 +74,8 @@ Person 3's icon colors: pumpkin #C2610A, #892402, #A23B04; mouth #BA5A33; outlin
 
 ## Hold halo
 - While the switch is held in 1-switch mode, a ring (the halo) around the pumpkin fills clockwise from 0 to 100 percent, using the hold progress from `src/core/morse/` (never its own timer math).
-- `InputArea` redraws on every animation frame while the 1-switch key is held, so the ring fills, the halo and wings slide down, and the pumpkin turns into the ghost during the press, not after it. The redraw only reads the clock; it never sends input.
+- `InputArea` redraws on every animation frame while the 1-switch key is held, so the ring fills, the angel halo drops down the pumpkin, and the pumpkin turns into the ghost during the press, not after it. The redraw only reads the clock; it never sends input.
+- The angel halo and wings are four frames, one per quarter of the hold: the small halo above the head with level wings, the halo around the top with raised wings, around the middle with level wings, and around the bottom with lowered wings. So the halo drops while the wings flap once. Each frame fades into the next around the change, so the halo never jumps; with the default 800 ms dash limit each frame has 200 ms. The halo and wings appear at once on a press and fade out when the pumpkin turns into the ghost or the press ends early. They are not shown in calm mode, with reduced motion, or in 2- and 3-switch modes.
 - The ring is drawn in `--glow` in Halloween mode and `--accent` in calm mode, on a faint track so the empty part is visible. No sliver of the fill shows while the ring is empty, and a full ring is one solid circle with no seam.
 - At exactly 100 percent (the dash limit), the pumpkin fades into the ghost, to show that releasing now gives a dash. Releasing before 100 percent gives a dot.
 - In calm mode, the dot mark changes to the dash mark at 100 percent instead.

@@ -4,7 +4,7 @@ import fc from 'fast-check'
 import { Component, type ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HoldIcon, HoldIconBoundary } from '../components/HoldIcon'
-import { EMPTY_EDITING_STATE, type PipelineResult } from '../core/morse'
+import { DEFAULT_TIMING_SETTINGS, EMPTY_EDITING_STATE, type PipelineResult } from '../core/morse'
 import { createFakeClock } from '../test-support/fakes'
 import { useSwitchController } from './use-switch-controller'
 
@@ -154,7 +154,7 @@ describe('visual layer and input classification', () => {
       { kind: 'up' },
       { kind: 'wait', ms: 100 },
       { kind: 'down' },
-      { kind: 'wait', ms: 700 },
+      { kind: 'wait', ms: DEFAULT_TIMING_SETTINGS.dashLimitMs + 100 },
       { kind: 'up' },
     ]
     expect(replay(ops, 'failed', true)).toEqual(replay(ops, 'unmounted', false))

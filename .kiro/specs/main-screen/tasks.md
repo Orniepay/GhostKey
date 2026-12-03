@@ -395,6 +395,22 @@ Rules for every task below:
     - `Brand` shows `ghost-body.png` with `ghost-face.svg` on top in a 40 px badge, as on the dev branch; tests in `Brand.test.tsx`
     - _Requirements: 17.8_
 
+- [x] 25. Halo and wings frames
+  - [x] 25.1 Frame math
+    - Replace `angelPieceOffset` with `angelFrame(holdProgress, frameCount)` in `hold-icon-math.ts`: the hold split into equal parts, one per frame, clamped, non-finite progress gives frame 0, and a frame count that is not a whole number of at least 1 counts as 1
+    - Unit tests at the frame edges (0, 0.24, 0.25, 0.5, 0.75, 0.99, 1); Property 8 now checks that the frame is a whole number in range, equals `min(n - 1, floor(clamp(p) * n))`, and never goes down as progress grows
+    - _Requirements: 4.4, 4.6, 4.7_
+  - [x] 25.2 Draw the halo and wings files as frames
+    - `HoldIcon.tsx`: import the seven files; one `ANGEL_FRAMES` table with `HALO_ART` and `WING_ART`; every file stays in the page on the 256 px canvas, halo first and wings on top, and only the current frame's two files are at opacity 1; `data-angel-frame` replaces `data-angel-offset`; frame 3 while the ghost shows; one placeholder ellipse if any of the files fails to load; replaces the sliding piece from tasks 10.1 and 10.6
+    - `HoldIcon.css`: the Angel_Piece appears at once (`hold-icon__angel--shown`, no transition), fades out over `--hold-fade-ms`, and frames swap with no transition
+    - Tests: the right halo and wings files at each frame; frame 3 and a fade-out at the dash limit and while the ghost shows after a release; frame 0 and a fade-out after an early release; a new press shows frame 0 at once; seven files on the canvas with no transform; placeholder when a halo or wings file fails; the CSS rules; the seven files are kept in `src/assets/icons/`
+    - _Requirements: 3.1, 4.4, 4.5, 4.10, 5.2, 5.3, 5.6, 7.1, 7.6, 7.7, 7.8, 7.9, 7.10, 7.12_
+  - [x] 25.3 Slower, smoother hold
+    - Default Dash_Limit 800 ms (was 400 ms) in `timing-settings.ts`, so the hold animation and the ring take 0.8 s and a slow tap still counts as a dot; tests that used the old default now use `DEFAULT_TIMING_SETTINGS` or a user calibrated at 400 ms
+    - `angelFrameBlend` in `hold-icon-math.ts`, and `HoldIcon` fades each frame into the next around each change (`ANGEL_FADE_WIDTH` 0.5), with the halo and wings opacities each adding up to 1
+    - Tests: the blend at fixed points and as a property (next frame only, forward only); half-way opacities at each change; opacities add up to 1 at every progress
+    - _Requirements: 4.4, 4.6; switch-input 1.1, 1.3_
+
 ## Notes
 
 - No task in this plan is optional. Property tests and unit tests are required, and each source file's tests live in the same parent task as the file (Requirements 19.1, 19.13).

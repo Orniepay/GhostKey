@@ -130,13 +130,13 @@ export interface TimingSettings {
   readonly minimumPressMs: number; // 0 to 200, <= dashLimitMs / 2
 }
 
-export const DEFAULT_TIMING_SETTINGS: TimingSettings; // { dashLimitMs: 400, letterGapMs: 1500, minimumPressMs: 30 }
+export const DEFAULT_TIMING_SETTINGS: TimingSettings; // { dashLimitMs: 800, letterGapMs: 1500, minimumPressMs: 30 }
 
 export function clampTimingSettings(input: Partial<TimingSettings>): TimingSettings;
 export function roundHalfUp(value: number): number; // .5 rounds up, used everywhere this spec rounds
 ```
 
-`clampTimingSettings` applies Requirement 1.2 in order: round and clamp `dashLimitMs` into [150, 3000] first (falling back to 400 if not a finite number, per 1.3), then clamp `letterGapMs` into [500, 10000] (falling back to 1500), then clamp `minimumPressMs` into [0, 200] and then to at most `floor(dashLimitMs / 2)` (falling back to 30). Because every step is "clamp into a fixed range, using the already-clamped `dashLimitMs`," running it twice on its own output changes nothing (1.5, idempotence): the second call clamps already-in-range values, and criterion 1.4 says an in-range, correctly-rounded value is returned unchanged. Missing fields (1.6) are read as `undefined` and treated the same as non-finite (1.3), so they become the default before clamping.
+`clampTimingSettings` applies Requirement 1.2 in order: round and clamp `dashLimitMs` into [150, 3000] first (falling back to 800 if not a finite number, per 1.3), then clamp `letterGapMs` into [500, 10000] (falling back to 1500), then clamp `minimumPressMs` into [0, 200] and then to at most `floor(dashLimitMs / 2)` (falling back to 30). Because every step is "clamp into a fixed range, using the already-clamped `dashLimitMs`," running it twice on its own output changes nothing (1.5, idempotence): the second call clamps already-in-range values, and criterion 1.4 says an in-range, correctly-rounded value is returned unchanged. Missing fields (1.6) are read as `undefined` and treated the same as non-finite (1.3), so they become the default before clamping.
 
 ### `hold-progress.ts`
 
@@ -590,11 +590,11 @@ One test per mode feeds a `Finished_Pattern` produced by a short, hand-built seq
 
 | Test file | Examples |
 |---|---|
-| `timing-settings.test.ts` | defaults are `{400, 1500, 30}`; `dashLimitMs = 399.5` rounds to 400; `minimumPressMs` above half of `dashLimitMs` is lowered; a fully in-range input is returned with the same values |
+| `timing-settings.test.ts` | defaults are `{800, 1500, 30}`; `dashLimitMs = 399.5` rounds to 400; `minimumPressMs` above half of `dashLimitMs` is lowered; a fully in-range input is returned with the same values |
 | `hold-progress.test.ts` | elapsed exactly equal to `dashLimitMs` gives `holdProgress: 1`, `isDash: true`; elapsed one ms under gives `isDash: false`; `currentTimeMs < pressStartMs` gives `{0, false}` |
 | `adaptive-timing.test.ts` | a 401 ms hold against a 400 ms pre-move `dashLimitMs` is not an outlier (only `> 1200` ms is); a worked example moving `dashLimitMs` from 400 toward a 500 ms target moves by exactly 20 ms (5% of 400); the flag is `true` at both band edges and `false` inside the band, and is still computed for an outlier press and for each no-move path |
 | `calibration.test.ts` | 5 taps of 100 ms, 5 holds of 500 ms, 1 pause of 1000 ms yields `dashLimitMs: 300`, `letterGapMs: 3000`; a low result is raised to `2 * minimumPressMs` and the `minimumPressMs` stays unchanged; calibration while a switch is held fails and returns no partial state |
-| `switch-input.test.ts` | 1-switch: a 399 ms press is a dot, a 400 ms press is a dash; 2-switch: holding `dot` for 2000 ms still appends `.`; 3-switch: releasing `next` with a non-empty pattern ends the letter with no `time-passed` event; a mode change clears `pendingPattern` and `heldSwitches` but keeps `timingSettings`; `applyCalibration` keeps `pendingPattern` and `lastCountedReleaseMs` on success and returns the same state on failure or while a switch is held |
+| `switch-input.test.ts` | 1-switch: a 799 ms press is a dot, an 800 ms press is a dash; 2-switch: holding `dot` for 2000 ms still appends `.`; 3-switch: releasing `next` with a non-empty pattern ends the letter with no `time-passed` event; a mode change clears `pendingPattern` and `heldSwitches` but keeps `timingSettings`; `applyCalibration` keeps `pendingPattern` and `lastCountedReleaseMs` on success and returns the same state on failure or while a switch is held |
 
 ### Purity extension (`morse-purity.test.ts`)
 

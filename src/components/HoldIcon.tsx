@@ -12,20 +12,65 @@ import calmDash from '../assets/icons/calm-dash.svg'
 import calmDot from '../assets/icons/calm-dot.svg'
 import ghostBody from '../assets/icons/ghost-body.png'
 import ghostFace from '../assets/icons/ghost-face.svg'
+import haloBottom from '../assets/icons/halo-bottom.svg'
+import haloDefault from '../assets/icons/halo-default.svg'
+import haloMiddle from '../assets/icons/halo-middle.svg'
+import haloTop from '../assets/icons/halo-top.svg'
 import pumpkinBody from '../assets/icons/pumpkin-body.png'
 import pumpkinFaceLit from '../assets/icons/pumpkin-face-lit.svg'
+import wingBottom from '../assets/icons/wing-bottom.svg'
+import wingMiddle from '../assets/icons/wing-middle.svg'
+import wingTop from '../assets/icons/wing-top.svg'
 import { now } from '../services/clock'
 import {
   cycleLimiterReducer,
   initialCycleLimiterState,
   nextLitAllowedAt,
 } from './hold-icon-cycle-limiter'
-import { angelPieceOffset, angelPieceOpacity, ringFraction } from './hold-icon-math'
+import { angelFrame, angelFrameBlend, angelPieceOpacity, ringFraction } from './hold-icon-math'
 import { ProgressRing } from './ProgressRing'
 import './HoldIcon.css'
 
-/** The one place that names the Angel_Piece file. Swapping art changes only this line. */
-const ANGEL_PIECE_PATH = new URL('../assets/icons/pumpkin-halo-wings-top.svg', import.meta.url).href
+/** The halo at each of its four positions: above the pumpkin's head, then around its top, middle, and bottom. */
+const HALO_ART = {
+  default: haloDefault,
+  top: haloTop,
+  middle: haloMiddle,
+  bottom: haloBottom,
+} as const
+
+/** The wings in each of their three poses: raised (top), level (middle), and lowered (bottom). */
+const WING_ART = {
+  top: wingTop,
+  middle: wingMiddle,
+  bottom: wingBottom,
+} as const
+
+type HaloPosition = keyof typeof HALO_ART
+type WingPose = keyof typeof WING_ART
+
+interface AngelFrameArt {
+  readonly halo: HaloPosition
+  readonly wings: WingPose
+}
+
+/**
+ * The Angel_Piece frames in hold order, one halo file and one wings file each: the halo drops
+ * from above the pumpkin's head to its bottom while the wings flap once. Changing the art or
+ * the order changes only this table.
+ */
+const ANGEL_FRAMES: readonly AngelFrameArt[] = [
+  { halo: 'default', wings: 'middle' },
+  { halo: 'top', wings: 'top' },
+  { halo: 'middle', wings: 'middle' },
+  { halo: 'bottom', wings: 'bottom' },
+]
+
+const HALO_POSITIONS = Object.keys(HALO_ART) as HaloPosition[]
+const WING_POSES = Object.keys(WING_ART) as WingPose[]
+
+/** Share of each frame's part of the hold spent fading into the next frame, so the frames never jump. */
+const ANGEL_FADE_WIDTH = 0.5
 
 /** Natural pixel size of the PNG files (the ghost PNG is 1 px taller; it is drawn on the same canvas). */
 const PNG_NATURAL_PX = 256
@@ -35,8 +80,6 @@ const ICON_RENDER_PX = (PNG_NATURAL_PX * 3) / 4
 const CANVAS_PX = PNG_NATURAL_PX
 /** The one offset used to line the face layers up with the body layers. */
 const FACE_OFFSET = { x: 0, y: 0 } as const
-/** Head-to-bottom distance of the pumpkin on the shared canvas, in canvas units. */
-const ANGEL_TRAVEL_PX = 160
 
 const FADE_MS = 250
 const LIT_FADE_MS = 200
@@ -121,6 +164,33 @@ function ordinaryImage(
   )
 }
 
+interface AngelArtImageProps {
+  readonly testId: string
+  readonly href: string
+  readonly opacity: number
+  readonly onFail: (name: LayerName) => void
+}
+
+/**
+ * One halo or wings file. Every file is always in the page, so each one has loaded before its
+ * frame comes up. Only the files of the current frames are above opacity 0.
+ */
+function AngelArtImage({ testId, href, opacity, onFail }: AngelArtImageProps) {
+  return (
+    <image
+      data-testid={testId}
+      className="hold-icon__frame"
+      href={href}
+      x={0}
+      y={0}
+      width={CANVAS_PX}
+      height={CANVAS_PX}
+      style={{ opacity }}
+      onError={() => onFail('angel piece')}
+    />
+  )
+}
+
 function HoldIconView({
   holdProgress,
   isDash,
@@ -184,7 +254,17 @@ function HoldIconView({
     halloween,
     reducedMotion,
   })
-  const angelOffset = angelPieceOffset(holdProgress)
+  // While the ghost shows, the halo stays at the bottom as it fades out, even after the release.
+  const lastAngelFrame = ANGEL_FRAMES.length - 1
+  const angelFrameIndex = showGhost ? lastAngelFrame : angelFrame(holdProgress, ANGEL_FRAMES.length)
+  const blend = showGhost
+    ? { from: lastAngelFrame, to: lastAngelFrame, mix: 0 }
+    : angelFrameBlend(holdProgress, ANGEL_FRAMES.length, ANGEL_FADE_WIDTH)
+  const fadingOut = ANGEL_FRAMES[blend.from]
+  const fadingIn = ANGEL_FRAMES[blend.to]
+  /** One file's opacity: its share of the frame fading out plus its share of the frame fading in. */
+  const artOpacity = (part: 'halo' | 'wings', key: string): number =>
+    Math.min(1, (fadingOut[part] === key ? 1 - blend.mix : 0) + (fadingIn[part] === key ? blend.mix : 0))
   const showAngel = oneSwitch && halloween && !reducedMotion
 
   const style = {
@@ -203,7 +283,7 @@ function HoldIconView({
       className="hold-icon"
       data-testid="hold-icon"
       data-progress={ringFraction(holdProgress)}
-      data-angel-offset={angelOffset}
+      data-angel-frame={angelFrameIndex}
       data-angel-opacity={angelOpacityTarget}
       data-icon={isDash ? 'ghost' : 'pumpkin'}
       data-held={held}
@@ -290,14 +370,11 @@ function HoldIconView({
               <g
                 aria-hidden="true"
                 data-testid="angel-piece"
-                className={`hold-icon__angel ${held ? 'hold-icon__angel--held' : 'hold-icon__angel--idle'}`}
-                style={{
-                  transform: `translateY(${angelOffset * ANGEL_TRAVEL_PX}px)`,
-                  opacity: angelOpacityTarget,
-                }}
+                className={`hold-icon__angel${angelOpacityTarget === 1 ? ' hold-icon__angel--shown' : ''}`}
+                style={{ opacity: angelOpacityTarget }}
               >
                 {failed.has('angel piece') ? (
-                  // PLACEHOLDER(design): replace with pumpkin-halo-wings-top.svg
+                  // PLACEHOLDER(design): drawn in place of the halo and wings when one of their files fails to load
                   <ellipse
                     data-testid="angel-piece-placeholder"
                     className="hold-icon__placeholder"
@@ -307,15 +384,27 @@ function HoldIconView({
                     ry={14}
                   />
                 ) : (
-                  <image
-                    data-testid="angel-piece-image"
-                    href={ANGEL_PIECE_PATH}
-                    x={0}
-                    y={0}
-                    width={CANVAS_PX}
-                    height={CANVAS_PX}
-                    onError={() => onFail('angel piece')}
-                  />
+                  <>
+                    {/* The halo first, then the wings, so raised wings show over the wide halo. */}
+                    {HALO_POSITIONS.map((position) => (
+                      <AngelArtImage
+                        key={position}
+                        testId={`halo-${position}`}
+                        href={HALO_ART[position]}
+                        opacity={artOpacity('halo', position)}
+                        onFail={onFail}
+                      />
+                    ))}
+                    {WING_POSES.map((pose) => (
+                      <AngelArtImage
+                        key={pose}
+                        testId={`wings-${pose}`}
+                        href={WING_ART[pose]}
+                        opacity={artOpacity('wings', pose)}
+                        onFail={onFail}
+                      />
+                    ))}
+                  </>
                 )}
               </g>
             ) : null}

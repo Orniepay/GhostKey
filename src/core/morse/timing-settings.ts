@@ -11,7 +11,7 @@ export interface TimingSettings {
 }
 
 export const DEFAULT_TIMING_SETTINGS: TimingSettings = {
-  dashLimitMs: 400,
+  dashLimitMs: 800,
   letterGapMs: 1500,
   minimumPressMs: 30,
 };

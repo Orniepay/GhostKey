@@ -69,9 +69,9 @@ Assumptions:
 
 #### Acceptance Criteria
 
-1. THE Switch_Input SHALL provide default Timing_Settings with a Dash_Limit of 400 ms, a Letter_Gap of 1500 ms, and a Minimum_Press of 30 ms.
+1. THE Switch_Input SHALL provide default Timing_Settings with a Dash_Limit of 800 ms, a Letter_Gap of 1500 ms, and a Minimum_Press of 30 ms. (The Dash_Limit was 400 ms until the hold animation was slowed down: 800 ms lets a slow tap still count as a dot.)
 2. WHEN a finite numeric Timing_Settings value is supplied, THE Switch_Input SHALL clamp the values in this order: first the Dash_Limit into the range 150 to 3000 ms inclusive and rounded to the nearest whole millisecond (.5 rounded up), then the Letter_Gap into the range 500 to 10000 ms inclusive, then the Minimum_Press into the range 0 to 200 ms inclusive and to at most half of the resulting Dash_Limit. A value below the range minimum SHALL become the minimum, and a value above the range maximum SHALL become the maximum.
-3. IF a supplied Timing_Settings value is NaN, Infinity, -Infinity, or not a number type, THEN THE Switch_Input SHALL use the default for that value (400 ms, 1500 ms, or 30 ms) and SHALL NOT throw an error.
+3. IF a supplied Timing_Settings value is NaN, Infinity, -Infinity, or not a number type, THEN THE Switch_Input SHALL use the default for that value (800 ms, 1500 ms, or 30 ms) and SHALL NOT throw an error.
 4. WHEN a Timing_Settings value is already inside its range (inclusive of both bounds), is a whole number if it is the Dash_Limit, and, if it is the Minimum_Press, is at most half of the resulting Dash_Limit, THE Switch_Input SHALL return that value unchanged.
 5. FOR ALL numeric inputs, clamping a Timing_Settings value twice SHALL produce the same result as clamping once (idempotence).
 6. WHEN a Timing_Settings object is supplied with some values missing, THE Switch_Input SHALL use the default for each missing value and SHALL clamp the values that are present, so that the returned Timing_Settings always has all three values.

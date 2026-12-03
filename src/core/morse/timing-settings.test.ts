@@ -11,7 +11,7 @@ import { timingSettingsPartial } from './morse-test-arbitraries';
 describe('DEFAULT_TIMING_SETTINGS', () => {
   it('has the documented defaults', () => {
     expect(DEFAULT_TIMING_SETTINGS).toEqual({
-      dashLimitMs: 400,
+      dashLimitMs: 800,
       letterGapMs: 1500,
       minimumPressMs: 30,
     });
