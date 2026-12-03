@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import pumpkinBody from '../../assets/icons/pumpkin-body.png'
 import type { SwitchMode } from '../../core/morse'
 import { SAVE_FAILED_TEXT, SettingsPanel } from './SettingsPanel'
 
@@ -45,7 +46,7 @@ describe('SettingsPanel', () => {
     const icon = screen.getByTestId('kiroween-icon')
     expect(button.contains(icon)).toBe(true)
     expect(icon.tagName).toBe('IMG')
-    expect(icon.getAttribute('src')).toContain('pumpkin-body')
+    expect(icon.getAttribute('src')).toBe(pumpkinBody)
     expect(icon.getAttribute('alt')).toBe('')
   })
 
