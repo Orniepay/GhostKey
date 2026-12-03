@@ -2,6 +2,8 @@
 
 Ghost Key brings Morse code back from the dead so people who can't speak or type can talk again: tap for a 🎃 dot, hold for a 👻 dash, and Ghost Key spells out your words and speaks them aloud.
 
+**Try it live:** https://ghost-key-three.vercel.app/ (no login, works with a keyboard)
+
 Built with Kiro for Kiroween 2026, in the Resurrection category.
 
 ## Why Morse code
@@ -9,7 +11,7 @@ ALS can take away speech and most hand movement, but one reliable movement often
 
 ## How it works
 - Tap the switch (the spacebar) for a 🎃 **dot**, or hold it for a 👻 **dash**.
-- While you hold, a **halo** fills around the 🎃. When it is full, the 🎃 turns into a 👻: let go now for a dash.
+- While you hold, a **ring** fills around the 🎃 and an angel **halo** drops down it. After 0.8 seconds the ring is full and the 🎃 turns into a 👻: let go now for a dash, or sooner for a dot.
 - Pause to finish a letter. The **telegraph tape** shows the 🎃 and 👻 you entered, and the chart highlights the letters that still match.
 - Special codes:
 
@@ -20,13 +22,14 @@ ALS can take away speech and most hand movement, but one reliable movement often
 | `----` | 👻👻👻👻 | Undo (twice in a row deletes the last word) |
 | `...---...` | 🎃🎃🎃👻👻👻🎃🎃🎃 | SOS (asks for one confirming press and never sends by itself) |
 
+- **More switches:** in 2-switch mode, F is a dot and J is a dash. 3-switch mode adds Space to end the letter, so no pause is needed.
 - **Calm mode:** a quiet, paper-like theme with no animation, where 🎃 and 👻 become plain dot and dash marks.
 
 ## Accessibility
 - One switch does everything, and the whole app works with a keyboard alone.
-- No timing pressure: timing limits are adjustable and adapt slowly to the user.
+- Forgiving timing: a press shorter than 0.8 seconds is a dot, and a 1.5-second pause ends the letter. Calibrating these limits to each person, and adjusting them slowly as the person tires, are built and tested in the Morse core but not yet switched on in the app.
 - Nothing is spoken or sent without the user's confirmation.
-- Text contrast is at least 4.5:1, and large text and icons at least 3:1.
+- Calm mode is a plain, high-contrast theme: every text color has at least 4.5:1 contrast with its paper background (body text 13:1).
 - Nothing flashes more than 3 times per second, and the app respects the device's reduced-motion setting.
 
 ## Run it locally
@@ -46,8 +49,9 @@ Then open http://localhost:5173/.
 - `npm run build` type-checks and builds the site
 
 ## How we built it with Kiro
-- **Steering** (`.kiro/steering/`): 8 files that teach Kiro our product, stack, folder layout, accessibility rules, Morse rules, testing standards, and design system, using the always, fileMatch, and auto inclusion modes.
+- **Steering** (`.kiro/steering/`): 9 files that teach Kiro our product, stack, folder layout, accessibility rules, Morse rules, testing standards, design system, and how we deploy, using all four inclusion modes: always, fileMatch, auto, and manual.
 - **Specs** (`.kiro/specs/`): each feature went through requirements (EARS format), a design with correctness properties, and a task list. Our reviews caught real problems before any code existed, such as keyboard key repeat typing extra 🎃 and an adaptive-timing loop that could make dots impossible.
+- **Hooks** (`.kiro/hooks/`): when Kiro saves a file in `src/core/`, a hook runs the whole test suite, so a broken Morse or timing rule shows up right away.
 - **Property-based testing:** every correctness property has a fast-check test that runs at least 100 random cases.
 - The full record, with screenshots, is in `docs/kiro-log.md` and `docs/screenshots/`.
 
