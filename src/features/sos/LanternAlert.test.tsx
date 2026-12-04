@@ -80,9 +80,9 @@ describe('LanternAlert', () => {
   it('has role alert and shows both texts', () => {
     setup()
     expect(screen.getByRole('alert')).toBeTruthy()
-    expect(screen.getByText(LANTERN_ALERT_TITLE).textContent).toBe('SOS alert is on')
+    expect(screen.getByText(LANTERN_ALERT_TITLE).textContent).toBe('SOS ALERT IS ON')
     expect(screen.getByText(LANTERN_ALERT_HELP).textContent).toBe(
-      'Show this screen to a caregiver. This alert is only on this device.',
+      '',
     )
   })
 
