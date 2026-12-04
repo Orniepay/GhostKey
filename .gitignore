@@ -171,3 +171,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Raw word-frequency source (CC BY-SA 4.0); only the derived corpus under src/ is committed
+data/wordlists/*.txt
