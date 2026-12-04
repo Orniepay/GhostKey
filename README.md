@@ -52,6 +52,8 @@ Then open http://localhost:5173/.
 - **Steering** (`.kiro/steering/`): 9 files that teach Kiro our product, stack, folder layout, accessibility rules, Morse rules, testing standards, design system, and how we deploy, using all four inclusion modes: always, fileMatch, auto, and manual.
 - **Specs** (`.kiro/specs/`): each feature went through requirements (EARS format), a design with correctness properties, and a task list. Our reviews caught real problems before any code existed, such as keyboard key repeat typing extra 🎃 and an adaptive-timing loop that could make dots impossible.
 - **Hooks** (`.kiro/hooks/`): when Kiro saves a file in `src/core/`, a hook runs the whole test suite, so a broken Morse or timing rule shows up right away.
+  - **Accessibility check:** When Kiro creates or saves a non-test `.tsx` or `.css` file in `src/`, Kiro checks that file against our accessibility and design steering and reports any problems without changing files.
+  - **README update:** After each spec task, Kiro updates `README.md` if the task changed what a user can see or do.
 - **Property-based testing:** every correctness property has a fast-check test that runs at least 100 random cases.
 - The full record, with screenshots, is in `docs/kiro-log.md` and `docs/screenshots/`.
 

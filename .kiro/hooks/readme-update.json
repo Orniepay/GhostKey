@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Update README after spec task",
+      "trigger": "PostTaskExec",
+      "description": "After each spec task, update README.md only if the task changed what a user can see or do. Edits README.md only.",
+      "action": {
+        "type": "agent",
+        "prompt": "Docs check after the spec task that just finished.\n\n1. If this task did not change anything a user can see or do in the running app (for example: only tests, types, internal logic not shown on screen, or spec files), reply only \"Docs: no change.\" and stop.\n\n2. Otherwise, update README.md so it matches what the app does now:\n\n- Change only the lines about this feature, with small targeted edits. Never rewrite a whole section or the whole file.\n\n- Plain words, same style as the rest of the README.\n\n- Describe only what a user can do in the app right now, not planned work.\n\n3. Do not edit any other file.\n\n4. Reply: \"Docs: updated README.md\" and one line on what changed."
+      }
+    }
+  ]
+}
